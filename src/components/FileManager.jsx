@@ -173,7 +173,7 @@ function FileManager() {
               id="importText"
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
-              placeholder='{"moodEntries": [...] }'
+              placeholder='{"moodEntries": [...], "sleepEntries": [...] }'
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-mono text-sm"
               rows="8"
             />
@@ -221,6 +221,16 @@ function FileManager() {
       "timestamp": "2024-01-15T12:00:00.000Z",
       "time": "12:00 PM",
       "date": "1/15/2024"
+    }
+  ],
+  "sleepEntries": [
+    {
+      "id": 1234567890,
+      "date": "1/16/2024",
+      "bedtime": "23:30",
+      "wakeTime": "07:00",
+      "hours": 7.5,
+      "quality": 4
     }
   ]
 }`}

@@ -1,14 +1,7 @@
 import { useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { getTodayFormatted } from '../utils/helpers'
-
-const MOOD_LABELS = {
-  1: 'Very Low',
-  2: 'Low',
-  3: 'Neutral',
-  4: 'Good',
-  5: 'Excellent',
-}
+import { MOOD_LABELS } from '../utils/labels'
 
 function MoodTracker() {
   const { data, addEntry, deleteEntry } = useHealthData()
