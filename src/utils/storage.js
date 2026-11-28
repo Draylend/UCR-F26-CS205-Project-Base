@@ -1,30 +1,36 @@
 const STORAGE_KEY = 'healthTrackingData'
 const FILE_HANDLE_KEY = 'healthTrackingFileHandle'
 
+// Keep track of all types of tracked data here
+export const EMPTY_DATA = { moodEntries: [] }
+
 export function loadData() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (stored) {
-      const data = JSON.parse(stored)
-      return {
-        moodEntries: data.moodEntries || [],
-      }
+      return { ...EMPTY_DATA, ...pickTrackerData(JSON.parse(stored)) }
     }
   } catch (error) {
     console.error('Error loading from localStorage:', error)
   }
-  return {
-    moodEntries: [],
-  }
+  return EMPTY_DATA
 }
 
-export function saveData(moodEntries) {
+export function saveData(data) {
   try {
-    const data = { moodEntries }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
   } catch (error) {
     console.error('Error saving to localStorage:', error)
   }
+}
+
+// Keeps only known tracker keys whose value is an array (used for stored, imported and file data)
+export function pickTrackerData(obj) {
+  return Object.fromEntries(
+    Object.keys(EMPTY_DATA)
+      .filter((key) => Array.isArray(obj?.[key]))
+      .map((key) => [key, obj[key]])
+  )
 }
 
 export function saveFileHandleInfo(fileHandle) {

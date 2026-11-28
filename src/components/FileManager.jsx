@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 
 function FileManager() {
-  const { exportData, importData, setupFileHandle, loadFromFile, fileHandle, fileStatus } = useHealthData()
+  const { exportData, importData, clearData, setupFileHandle, loadFromFile, fileHandle, fileStatus } = useHealthData()
   const [importText, setImportText] = useState('')
   const [importError, setImportError] = useState('')
   const [importSuccess, setImportSuccess] = useState(false)
@@ -61,7 +61,7 @@ function FileManager() {
 
   const handleClear = () => {
     if (window.confirm('Are you sure you want to clear all data? This cannot be undone.')) {
-      importData(JSON.stringify({ moodEntries: [] }))
+      clearData()
       setImportText('')
       setImportSuccess(true)
       setTimeout(() => setImportSuccess(false), 3000)

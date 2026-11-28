@@ -1,11 +1,11 @@
 import { createContext, useContext, useState, useEffect, useRef } from 'react'
-import { loadData, saveData, saveFileHandleInfo, getFileHandleInfo } from '../utils/storage'
+import { EMPTY_DATA, loadData, saveData, pickTrackerData, saveFileHandleInfo, getFileHandleInfo } from '../utils/storage'
 import { createFile, openFile, writeFile, readFile } from '../utils/fileOperations'
 
 const HealthDataContext = createContext()
 
 export function HealthDataProvider({ children }) {
-  const [moodEntries, setMoodEntries] = useState([])
+  const [data, setData] = useState(EMPTY_DATA)
   const [isLoaded, setIsLoaded] = useState(false)
   const [fileHandle, setFileHandle] = useState(null)
   const [fileStatus, setFileStatus] = useState('none') // 'none', 'saving', 'saved', 'error'
@@ -16,7 +16,7 @@ export function HealthDataProvider({ children }) {
     async function initialize() {
       // Load from localStorage first
       const loaded = loadData()
-      setMoodEntries(loaded.moodEntries)
+      setData(loaded)
       setIsLoaded(true)
       
       // Try to set up file auto-save
@@ -28,16 +28,15 @@ export function HealthDataProvider({ children }) {
           setFileHandle(handle)
           
           // Load data from file if it's newer
-          const fileData = await readFile(handle)
-          if (fileData?.moodEntries) {
-            const fileDate = fileData.lastSaved ? new Date(fileData.lastSaved) : null
-            const storageDate = loaded.moodEntries.length > 0 
-              ? new Date(Math.max(...loaded.moodEntries.map(e => e.id))) 
-              : null
+          const file = await readFile(handle)
+          const fileData = pickTrackerData(file)
+          if (Object.keys(fileData).length > 0) {
+            const fileDate = file.lastSaved ? new Date(file.lastSaved) : null
+            const ids = Object.values(loaded).flat().map(e => e.id)
+            const storageDate = ids.length > 0 ? new Date(Math.max(...ids)) : null
             
             if (!storageDate || (fileDate && fileDate > storageDate)) {
-              setMoodEntries(fileData.moodEntries)
-              saveData(fileData.moodEntries)
+              setData({ ...loaded, ...fileData })
             }
           }
         }
@@ -49,7 +48,7 @@ export function HealthDataProvider({ children }) {
           setFileHandle(handle)
           saveFileHandleInfo(handle)
           await writeFile(handle, {
-            moodEntries: loaded.moodEntries,
+            ...loaded,
             lastSaved: new Date().toISOString()
           })
         }
@@ -62,10 +61,10 @@ export function HealthDataProvider({ children }) {
   // Auto-save to localStorage and file when data changes
   useEffect(() => {
     if (isLoaded) {
-      saveData(moodEntries)
+      saveData(data)
       saveToFile()
     }
-  }, [moodEntries, isLoaded])
+  }, [data, isLoaded])
 
   async function saveToFile() {
     const handle = fileHandleRef.current
@@ -73,7 +72,7 @@ export function HealthDataProvider({ children }) {
 
     setFileStatus('saving')
     const success = await writeFile(handle, {
-      moodEntries,
+      ...data,
       lastSaved: new Date().toISOString()
     })
     
@@ -105,44 +104,39 @@ export function HealthDataProvider({ children }) {
       setFileHandle(handle)
       saveFileHandleInfo(handle)
       
-      const data = await readFile(handle)
-      if (data?.moodEntries) {
-        setMoodEntries(data.moodEntries)
-        saveData(data.moodEntries)
+      const fileData = pickTrackerData(await readFile(handle))
+      if (Object.keys(fileData).length > 0) {
+        setData(d => ({ ...d, ...fileData }))
         return true
       }
     }
     return false
   }
 
-  const addMoodEntry = (entry) => {
-    setMoodEntries([...moodEntries, entry])
+  // `key` is a tracker key from EMPTY_DATA, e.g. 'moodEntries'
+  const addEntry = (key, entry) => {
+    setData(d => ({ ...d, [key]: [...d[key], entry] }))
   }
 
-  const deleteMoodEntry = (id) => {
-    setMoodEntries(moodEntries.filter(entry => entry.id !== id))
+  const deleteEntry = (key, id) => {
+    setData(d => ({ ...d, [key]: d[key].filter(entry => entry.id !== id) }))
   }
 
-  const setAllData = (moodEntries) => {
-    setMoodEntries(moodEntries)
+  const clearData = () => {
+    setData(EMPTY_DATA)
   }
 
   const exportData = () => {
-    const data = {
-      moodEntries,
-      exportedAt: new Date().toISOString(),
-    }
-    return JSON.stringify(data, null, 2)
+    return JSON.stringify({ ...data, exportedAt: new Date().toISOString() }, null, 2)
   }
 
+  // Only tracker keys present in the JSON are replaced, so older files keep your other data
   const importData = (jsonString) => {
     try {
-      const data = JSON.parse(jsonString)
-      if (data.moodEntries && Array.isArray(data.moodEntries)) {
-        setAllData(data.moodEntries)
-        return true
-      }
-      return false
+      const imported = pickTrackerData(JSON.parse(jsonString))
+      if (Object.keys(imported).length === 0) return false
+      setData(d => ({ ...d, ...imported }))
+      return true
     } catch (error) {
       console.error('Error importing data:', error)
       return false
@@ -152,12 +146,12 @@ export function HealthDataProvider({ children }) {
   return (
     <HealthDataContext.Provider
       value={{
-        moodEntries,
-        addMoodEntry,
-        deleteMoodEntry,
+        data,
+        addEntry,
+        deleteEntry,
+        clearData,
         exportData,
         importData,
-        setAllData,
         setupFileHandle,
         loadFromFile,
         fileHandle,

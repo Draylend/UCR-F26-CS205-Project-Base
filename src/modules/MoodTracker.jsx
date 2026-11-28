@@ -11,7 +11,8 @@ const MOOD_LABELS = {
 }
 
 function MoodTracker() {
-  const { moodEntries, addMoodEntry, deleteMoodEntry } = useHealthData()
+  const { data, addEntry, deleteEntry } = useHealthData()
+  const { moodEntries } = data
   const [selectedMood, setSelectedMood] = useState(null)
 
   const handleSelectMood = (mood) => {
@@ -31,7 +32,7 @@ function MoodTracker() {
       time: now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
     }
 
-    addMoodEntry(newEntry)
+    addEntry('moodEntries', newEntry)
     setSelectedMood(null)
   }
 
@@ -119,7 +120,7 @@ function MoodTracker() {
                 <button
                   onClick={() => {
                     if (window.confirm('Delete this mood entry?')) {
-                      deleteMoodEntry(entry.id)
+                      deleteEntry('moodEntries', entry.id)
                     }
                   }}
                   className="text-red-500 hover:text-red-700 font-medium text-sm px-2 py-1 rounded hover:bg-red-50 transition-colors"
@@ -136,4 +137,3 @@ function MoodTracker() {
 }
 
 export default MoodTracker
-

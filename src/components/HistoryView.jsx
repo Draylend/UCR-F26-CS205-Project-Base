@@ -2,7 +2,8 @@ import { useMemo } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 
 function HistoryView() {
-  const { moodEntries, deleteMoodEntry } = useHealthData()
+  const { data, deleteEntry } = useHealthData()
+  const { moodEntries } = data
 
   const sortedEntries = useMemo(() => {
     return [...moodEntries].sort((a, b) => b.id - a.id)
@@ -51,7 +52,7 @@ function HistoryView() {
                       <button
                         onClick={() => {
                           if (window.confirm('Delete this mood entry?')) {
-                            deleteMoodEntry(entry.id)
+                            deleteEntry('moodEntries', entry.id)
                           }
                         }}
                         className="text-red-500 hover:text-red-700 font-medium text-sm ml-4 px-2 py-1 rounded hover:bg-red-50 transition-colors"
