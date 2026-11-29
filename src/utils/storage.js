@@ -2,7 +2,13 @@ const STORAGE_KEY = 'healthTrackingData'
 const FILE_HANDLE_KEY = 'healthTrackingFileHandle'
 
 // Keep track of all types of tracked data here
-export const EMPTY_DATA = { moodEntries: [], sleepEntries: [] }
+export const EMPTY_DATA = {
+  moodEntries: [],
+  sleepEntries: [],
+  exerciseEntries: [],
+  nutritionEntries: [],
+  weightEntries: [],
+}
 
 export function loadData() {
   try {

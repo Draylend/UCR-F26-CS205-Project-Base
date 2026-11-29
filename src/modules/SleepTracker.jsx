@@ -1,17 +1,18 @@
 import { useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
-import { formatInputDate, formatClock, byDateDesc } from '../utils/helpers'
+import { formatInputDate, formatClock, byDateDesc, getTodayInput } from '../utils/helpers'
 import { SLEEP_QUALITY_LABELS } from '../utils/labels'
-
-const todayInput = () => new Date().toLocaleDateString('en-CA')
+import NoteInput from '../components/NoteInput'
+import EntryRow from '../components/EntryRow'
 
 function SleepTracker() {
-  const { data, addEntry, deleteEntry } = useHealthData()
+  const { data, addEntry } = useHealthData()
   const { sleepEntries } = data
-  const [wakeDate, setWakeDate] = useState(todayInput())
+  const [wakeDate, setWakeDate] = useState(getTodayInput())
   const [bedtime, setBedtime] = useState('23:00')
   const [wakeTime, setWakeTime] = useState('07:00')
   const [quality, setQuality] = useState(null)
+  const [note, setNote] = useState('')
 
   // Hours between two "HH:MM" times, handling sleep that crosses midnight
   const [bh, bm] = bedtime.split(':').map(Number)
@@ -33,8 +34,10 @@ function SleepTracker() {
       wakeTime,
       hours,
       quality,
+      note: note.trim(),
     })
     setQuality(null)
+    setNote('')
   }
 
   return (
@@ -52,7 +55,7 @@ function SleepTracker() {
           <input
             type="date"
             value={wakeDate}
-            max={todayInput()}
+            max={getTodayInput()}
             onChange={(e) => setWakeDate(e.target.value)}
             className="mt-1 w-full border border-gray-300 rounded-lg px-2 py-1 focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
           />
@@ -100,6 +103,8 @@ function SleepTracker() {
         ))}
       </div>
 
+      <NoteInput value={note} onChange={setNote} />
+
       <button
         onClick={handleSubmit}
         disabled={!valid}
@@ -121,30 +126,14 @@ function SleepTracker() {
           [...sleepEntries]
             .sort(byDateDesc)
             .map((entry) => (
-              <div
+              <EntryRow
                 key={entry.id}
-                className="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-              >
-                <div>
-                  <span className="font-medium text-gray-800">
-                    {entry.hours} hrs – {SLEEP_QUALITY_LABELS[entry.quality]}
-                  </span>
-                  <span className="text-gray-500 text-sm ml-2">
-                    • {entry.date} ({formatClock(entry.bedtime)}–{formatClock(entry.wakeTime)})
-                  </span>
-                </div>
-                <button
-                  onClick={() => {
-                    if (window.confirm('Delete this sleep entry?')) {
-                      deleteEntry('sleepEntries', entry.id)
-                    }
-                  }}
-                  className="text-red-500 hover:text-red-700 font-medium text-sm px-2 py-1 rounded hover:bg-red-50 transition-colors"
-                  title="Delete this entry"
-                >
-                  Delete
-                </button>
-              </div>
+                entry={entry}
+                dataKey="sleepEntries"
+                label="sleep"
+                main={`${entry.hours} hrs – ${SLEEP_QUALITY_LABELS[entry.quality]}`}
+                detail={`${entry.date} (${formatClock(entry.bedtime)}–${formatClock(entry.wakeTime)})`}
+              />
             ))
         )}
       </div>

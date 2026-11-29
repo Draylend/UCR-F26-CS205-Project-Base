@@ -2,11 +2,14 @@ import { useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { getTodayFormatted } from '../utils/helpers'
 import { MOOD_LABELS } from '../utils/labels'
+import NoteInput from '../components/NoteInput'
+import EntryRow from '../components/EntryRow'
 
 function MoodTracker() {
-  const { data, addEntry, deleteEntry } = useHealthData()
+  const { data, addEntry } = useHealthData()
   const { moodEntries } = data
   const [selectedMood, setSelectedMood] = useState(null)
+  const [note, setNote] = useState('')
 
   const handleSelectMood = (mood) => {
     setSelectedMood(mood)
@@ -23,10 +26,12 @@ function MoodTracker() {
       timestamp: now.toISOString(),
       date: getTodayFormatted(),
       time: now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+      note: note.trim(),
     }
 
     addEntry('moodEntries', newEntry)
     setSelectedMood(null)
+    setNote('')
   }
 
   const latestEntry = moodEntries.length > 0
@@ -65,6 +70,8 @@ function MoodTracker() {
         ))}
       </div>
 
+      <NoteInput value={note} onChange={setNote} />
+
       <button
         onClick={handleSubmit}
         disabled={!selectedMood}
@@ -98,30 +105,14 @@ function MoodTracker() {
           [...moodEntries]
             .sort((a, b) => b.id - a.id)
             .map((entry) => (
-              <div
+              <EntryRow
                 key={entry.id}
-                className="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-              >
-                <div>
-                  <span className="font-medium text-gray-800">
-                    {entry.mood} – {MOOD_LABELS[entry.mood] || 'Mood'}
-                  </span>
-                  <span className="text-gray-500 text-sm ml-2">
-                    • {entry.date} at {entry.time}
-                  </span>
-                </div>
-                <button
-                  onClick={() => {
-                    if (window.confirm('Delete this mood entry?')) {
-                      deleteEntry('moodEntries', entry.id)
-                    }
-                  }}
-                  className="text-red-500 hover:text-red-700 font-medium text-sm px-2 py-1 rounded hover:bg-red-50 transition-colors"
-                  title="Delete this entry"
-                >
-                  Delete
-                </button>
-              </div>
+                entry={entry}
+                dataKey="moodEntries"
+                label="mood"
+                main={`${entry.mood} – ${MOOD_LABELS[entry.mood] || 'Mood'}`}
+                detail={`${entry.date} at ${entry.time}`}
+              />
             ))
         )}
       </div>

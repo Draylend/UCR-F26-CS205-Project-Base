@@ -2,10 +2,16 @@ import { useState } from 'react'
 import { HealthDataProvider } from './context/HealthDataContext'
 import MoodTracker from './modules/MoodTracker'
 import SleepTracker from './modules/SleepTracker'
+import ExerciseTracker from './modules/ExerciseTracker'
+import WeightTracker from './modules/WeightTracker'
+import NutritionTracker from './modules/NutritionTracker'
 import Dashboard from './components/Dashboard'
 import DailyGraph from './components/DailyGraph'
 import WeeklyGraph from './components/WeeklyGraph'
 import SleepWeeklyGraph from './components/SleepWeeklyGraph'
+import ExerciseWeeklyGraph from './components/ExerciseWeeklyGraph'
+import NutritionWeeklyGraph from './components/NutritionWeeklyGraph'
+import WeightGraph from './components/WeightGraph'
 import HistoryView from './components/HistoryView'
 import FileManager from './components/FileManager'
 
@@ -13,6 +19,8 @@ const TABS = [
   { id: 'dashboard', label: 'Dashboard' },
   { id: 'mood', label: 'Mood' },
   { id: 'sleep', label: 'Sleep' },
+  { id: 'exercise', label: 'Exercise' },
+  { id: 'nutrition', label: 'Nutrition' },
   { id: 'history', label: 'History' },
   { id: 'data', label: 'Data Management' },
 ]
@@ -29,7 +37,7 @@ function App() {
               Health Tracker
             </h1>
             <p className="text-gray-600">
-              Track your mood and sleep over time
+              Track your mood, sleep, exercise, and nutrition over time
             </p>
           </header>
 
@@ -65,6 +73,22 @@ function App() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <SleepTracker />
               <SleepWeeklyGraph />
+            </div>
+          )}
+
+          {activeTab === 'exercise' && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <ExerciseTracker />
+              <ExerciseWeeklyGraph />
+              <WeightTracker />
+              <WeightGraph />
+            </div>
+          )}
+
+          {activeTab === 'nutrition' && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <NutritionTracker />
+              <NutritionWeeklyGraph />
             </div>
           )}
 

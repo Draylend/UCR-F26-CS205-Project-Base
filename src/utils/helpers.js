@@ -32,3 +32,8 @@ export function getLastNDays(n) {
 export function byDateDesc(a, b) {
   return new Date(b.date) - new Date(a.date) || b.id - a.id
 }
+
+// Today as "YYYY-MM-DD", the format <input type="date"> uses
+export function getTodayInput() {
+  return new Date().toLocaleDateString('en-CA')
+}

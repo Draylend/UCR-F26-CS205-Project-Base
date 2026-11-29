@@ -173,7 +173,7 @@ function FileManager() {
               id="importText"
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
-              placeholder='{"moodEntries": [...], "sleepEntries": [...] }'
+              placeholder='{"moodEntries": [...], "sleepEntries": [...], "exerciseEntries": [...], "nutritionEntries": [...], "weightEntries": [...] }'
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-mono text-sm"
               rows="8"
             />
@@ -212,7 +212,7 @@ function FileManager() {
           <p className="text-xs text-gray-600 mb-2">
             Your JSON file should follow this structure:
           </p>
-          <pre className="bg-gray-50 p-3 rounded text-xs overflow-x-auto">
+          <pre className="bg-gray-50 p-3 rounded text-xs overflow-auto max-h-72">
 {`{
   "moodEntries": [
     {
@@ -220,7 +220,8 @@ function FileManager() {
       "mood": 4,
       "timestamp": "2024-01-15T12:00:00.000Z",
       "time": "12:00 PM",
-      "date": "1/15/2024"
+      "date": "1/15/2024",
+      "note": "Optional journal note"
     }
   ],
   "sleepEntries": [
@@ -230,11 +231,44 @@ function FileManager() {
       "bedtime": "23:30",
       "wakeTime": "07:00",
       "hours": 7.5,
-      "quality": 4
+      "quality": 4,
+      "note": ""
+    }
+  ],
+  "exerciseEntries": [
+    {
+      "id": 1234567890,
+      "date": "1/16/2024",
+      "type": "Running",
+      "duration": 30,
+      "calories": 300,
+      "note": ""
+    }
+  ],
+  "nutritionEntries": [
+    {
+      "id": 1234567890,
+      "date": "1/16/2024",
+      "time": "12:30",
+      "meal": "Chicken salad",
+      "calories": 450,
+      "note": ""
+    }
+  ],
+  "weightEntries": [
+    {
+      "id": 1234567890,
+      "date": "1/16/2024",
+      "weight": 165.4,
+      "note": ""
     }
   ]
 }`}
           </pre>
+          <p className="text-xs text-gray-600 mt-2">
+            <code>note</code> is optional on every entry. Duration is in minutes, weight in lbs, and
+            sleep and meal times use 24-hour HH:MM.
+          </p>
         </div>
       </div>
     </div>

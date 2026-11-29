@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { formatClock } from '../utils/helpers'
 import { MOOD_LABELS, SLEEP_QUALITY_LABELS } from '../utils/labels'
+import EntryRow from './EntryRow'
 
 const TRACKERS = {
   moodEntries: {
@@ -14,10 +15,24 @@ const TRACKERS = {
     main: (entry) => `${entry.hours} hrs - ${SLEEP_QUALITY_LABELS[entry.quality]}`,
     detail: (entry) => `${formatClock(entry.bedtime)}-${formatClock(entry.wakeTime)}`,
   },
+  exerciseEntries: {
+    label: 'Exercise',
+    main: (entry) => `${entry.type} - ${entry.duration} min`,
+    detail: (entry) => `${entry.calories} kcal burned`,
+  },
+  nutritionEntries: {
+    label: 'Nutrition',
+    main: (entry) => `${entry.meal} - ${entry.calories} kcal`,
+    detail: (entry) => formatClock(entry.time),
+  },
+  weightEntries: {
+    label: 'Weight',
+    main: (entry) => `${entry.weight} lbs`,
+  },
 }
 
 function HistoryView() {
-  const { data, deleteEntry } = useHealthData()
+  const { data } = useHealthData()
   const [type, setType] = useState('moodEntries')
   const tracker = TRACKERS[type]
   const entries = data[type]
@@ -35,9 +50,9 @@ function HistoryView() {
 
   return (
     <div className="bg-white rounded-lg shadow-lg p-6">
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
         <h2 className="text-2xl font-semibold text-gray-800">{tracker.label} History</h2>
-        <div className="flex space-x-2">
+        <div className="flex flex-wrap gap-2">
           {Object.entries(TRACKERS).map(([key, { label }]) => (
             <button
               key={key}
@@ -67,30 +82,14 @@ function HistoryView() {
                 <h3 className="text-lg font-semibold text-gray-700 mb-3">{date}</h3>
                 <div className="space-y-2">
                   {dayEntries.map((entry) => (
-                    <div
+                    <EntryRow
                       key={entry.id}
-                      className="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-                    >
-                      <div className="flex-1">
-                        <span className="font-medium text-gray-800">
-                          {tracker.main(entry)}
-                        </span>
-                        <span className="text-gray-500 text-sm ml-2">
-                          • {tracker.detail(entry)}
-                        </span>
-                      </div>
-                      <button
-                        onClick={() => {
-                          if (window.confirm(`Delete this ${tracker.label.toLowerCase()} entry?`)) {
-                            deleteEntry(type, entry.id)
-                          }
-                        }}
-                        className="text-red-500 hover:text-red-700 font-medium text-sm ml-4 px-2 py-1 rounded hover:bg-red-50 transition-colors"
-                        title="Delete this entry"
-                      >
-                        Delete
-                      </button>
-                    </div>
+                      entry={entry}
+                      dataKey={type}
+                      label={tracker.label.toLowerCase()}
+                      main={tracker.main(entry)}
+                      detail={tracker.detail?.(entry)}
+                    />
                   ))}
                 </div>
               </div>
