@@ -122,6 +122,19 @@ export function HealthDataProvider({ children }) {
     setData(d => ({ ...d, [key]: d[key].filter(entry => entry.id !== id) }))
   }
 
+  const updateEntry = (key, id, entry) => {
+    setData(d => ({ ...d, [key]: d[key].map(item => (item.id === id ? entry : item)) }))
+  }
+
+  // Removes a custom tracker's definition together with all of its entries
+  const deleteCustomTracker = (id) => {
+    setData(d => ({
+      ...d,
+      customTrackers: d.customTrackers.filter(tracker => tracker.id !== id),
+      customEntries: d.customEntries.filter(entry => entry.trackerId !== id),
+    }))
+  }
+
   const clearData = () => {
     setData(EMPTY_DATA)
   }
@@ -149,6 +162,8 @@ export function HealthDataProvider({ children }) {
         data,
         addEntry,
         deleteEntry,
+        updateEntry,
+        deleteCustomTracker,
         clearData,
         exportData,
         importData,

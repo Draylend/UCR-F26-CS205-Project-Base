@@ -6,6 +6,8 @@ import SleepWeeklyGraph from './SleepWeeklyGraph'
 import ExerciseWeeklyGraph from './ExerciseWeeklyGraph'
 import NutritionWeeklyGraph from './NutritionWeeklyGraph'
 import WeightGraph from './WeightGraph'
+import CustomTrackerGraph from './CustomTrackerGraph'
+import { getGraph } from '../utils/customTrackers'
 
 function SummaryCard({ title, value, detail }) {
   return (
@@ -18,7 +20,7 @@ function SummaryCard({ title, value, detail }) {
 }
 
 function Dashboard() {
-  const { moodEntries, sleepEntries, exerciseEntries, nutritionEntries, weightEntries } = useHealthData().data
+  const { moodEntries, sleepEntries, exerciseEntries, nutritionEntries, weightEntries, customTrackers, customEntries } = useHealthData().data
   const week = getLastNDays(7).map(day => day.dateStr)
   const inWeek = (entries) => entries.filter(entry => week.includes(entry.date))
   const total = (entries, field) => entries.reduce((sum, entry) => sum + entry[field], 0)
@@ -101,6 +103,22 @@ function Dashboard() {
         />
       </div>
 
+      {customTrackers.length > 0 && (
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          {customTrackers.map((tracker) => {
+            const { summary, what, days } = getGraph(tracker, customEntries)
+            return (
+              <SummaryCard
+                key={tracker.id}
+                title={tracker.name}
+                value={summary}
+                detail={`${what} • last ${days} days`}
+              />
+            )
+          })}
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <WeeklyGraph />
         <SleepWeeklyGraph />
@@ -109,6 +127,9 @@ function Dashboard() {
         <div className="lg:col-span-2">
           <WeightGraph />
         </div>
+        {customTrackers.map((tracker) => (
+          <CustomTrackerGraph key={tracker.id} tracker={tracker} />
+        ))}
       </div>
     </div>
   )

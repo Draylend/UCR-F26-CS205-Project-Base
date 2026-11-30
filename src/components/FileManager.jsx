@@ -173,7 +173,7 @@ function FileManager() {
               id="importText"
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
-              placeholder='{"moodEntries": [...], "sleepEntries": [...], "exerciseEntries": [...], "nutritionEntries": [...], "weightEntries": [...] }'
+              placeholder='{"moodEntries": [...], "sleepEntries": [...], "exerciseEntries": [...], "nutritionEntries": [...], "weightEntries": [...], "customTrackers": [...], "customEntries": [...] }'
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-mono text-sm"
               rows="8"
             />
@@ -262,12 +262,48 @@ function FileManager() {
       "weight": 165.4,
       "note": ""
     }
+  ],
+  "customTrackers": [
+    {
+      "id": 1234567890,
+      "name": "Water",
+      "fields": [
+        { "id": 1, "label": "Glasses", "type": "number", "required": true, "options": [] },
+        {
+          "id": 2, "label": "Source", "type": "dropdown", "required": false,
+          "options": [{ "id": 1, "label": "Tap" }, { "id": 2, "label": "Bottled" }]
+        },
+        {
+          "id": 3, "label": "Thirst", "type": "scale", "required": false,
+          "options": [{ "id": 0, "label": "None" }, { "id": 1, "label": "Mild" }, { "id": 2, "label": "Strong" }]
+        }
+      ],
+      "graph": { "source": 1, "agg": "sum", "days": 7 }
+    }
+  ],
+  "customEntries": [
+    {
+      "id": 1234567891,
+      "trackerId": 1234567890,
+      "date": "1/16/2024",
+      "values": { "1": 3, "2": 1, "3": 2 },
+      "note": ""
+    }
   ]
 }`}
           </pre>
           <p className="text-xs text-gray-600 mt-2">
             <code>note</code> is optional on every entry. Duration is in minutes, weight in lbs, and
             sleep and meal times use 24-hour HH:MM.
+          </p>
+          <p className="text-xs text-gray-600 mt-2">
+            Custom tracker values are keyed by field <code>id</code>, and dropdown values store the option{' '}
+            <code>id</code>. For a <code>scale</code> field each option <code>id</code> is a number on the scale
+            (such as 1 to 5), its <code>label</code> is that number&apos;s name, and entries store the number.
+            Field types: number, text, date, time, dropdown, scale, checkbox. In{' '}
+            <code>graph</code>, <code>source</code> is &quot;count&quot; or a field id, <code>agg</code> is
+            &quot;sum&quot; or &quot;avg&quot;, and <code>days</code> is 7 or 30. If the custom tracker data in a
+            file is malformed, all of it is skipped on import.
           </p>
         </div>
       </div>

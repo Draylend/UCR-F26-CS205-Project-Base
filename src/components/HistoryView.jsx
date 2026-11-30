@@ -1,8 +1,9 @@
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { formatClock } from '../utils/helpers'
 import { MOOD_LABELS, SLEEP_QUALITY_LABELS } from '../utils/labels'
 import EntryRow from './EntryRow'
+import { describeEntry } from '../utils/customTrackers'
 
 const TRACKERS = {
   moodEntries: {
@@ -34,26 +35,34 @@ const TRACKERS = {
 function HistoryView() {
   const { data } = useHealthData()
   const [type, setType] = useState('moodEntries')
-  const tracker = TRACKERS[type]
-  const entries = data[type]
 
-  const groupedByDate = useMemo(() => {
-    const grouped = {}
-    ;[...entries].sort((a, b) => b.id - a.id).forEach(entry => {
-      if (!grouped[entry.date]) {
-        grouped[entry.date] = []
-      }
-      grouped[entry.date].push(entry)
-    })
-    return grouped
-  }, [entries])
+  // Built-in trackers plus one toggle per custom tracker
+  const trackers = {
+    ...TRACKERS,
+    ...Object.fromEntries(data.customTrackers.map((custom) => [`custom-${custom.id}`, {
+      label: custom.name,
+      dataKey: 'customEntries',
+      entries: data.customEntries.filter(entry => entry.trackerId === custom.id),
+      main: (entry) => describeEntry(custom, entry),
+    }])),
+  }
+  const tracker = trackers[type]
+  const entries = tracker.entries ?? data[type]
+
+  const groupedByDate = {}
+  ;[...entries].sort((a, b) => b.id - a.id).forEach(entry => {
+    if (!groupedByDate[entry.date]) {
+      groupedByDate[entry.date] = []
+    }
+    groupedByDate[entry.date].push(entry)
+  })
 
   return (
     <div className="bg-white rounded-lg shadow-lg p-6">
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
         <h2 className="text-2xl font-semibold text-gray-800">{tracker.label} History</h2>
         <div className="flex flex-wrap gap-2">
-          {Object.entries(TRACKERS).map(([key, { label }]) => (
+          {Object.entries(trackers).map(([key, { label }]) => (
             <button
               key={key}
               onClick={() => setType(key)}
@@ -85,7 +94,7 @@ function HistoryView() {
                     <EntryRow
                       key={entry.id}
                       entry={entry}
-                      dataKey={type}
+                      dataKey={tracker.dataKey ?? type}
                       label={tracker.label.toLowerCase()}
                       main={tracker.main(entry)}
                       detail={tracker.detail?.(entry)}
