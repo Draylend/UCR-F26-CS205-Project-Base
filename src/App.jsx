@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { HealthDataProvider, useHealthData } from './context/HealthDataContext'
+import { AuthProvider, useAuth } from './context/AuthContext'
+import AuthScreen from './components/AuthScreen'
 import Tracker from './modules/Tracker'
 import Dashboard from './components/Dashboard'
 import TrackerEditor from './components/TrackerEditor'
@@ -17,6 +19,7 @@ const TABS_AFTER = [
 
 function AppContent() {
   const { trackers } = useHealthData().data
+  const { user, signOut } = useAuth()
   const [activeTab, setActiveTab] = useState('dashboard')
 
   const trackerTabs = trackers.map((tracker) => ({ id: `tracker-${tracker.id}`, label: tracker.name }))
@@ -39,13 +42,24 @@ function AppContent() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       <div className="container mx-auto px-4 py-8 max-w-7xl">
-        <header className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-800 mb-2">
-            Health Tracker
-          </h1>
-          <p className="text-gray-600">
-            Track your mood, sleep, exercise, nutrition, and anything else you care about
-          </p>
+        <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-4xl font-bold text-gray-800 mb-2">
+              Health Tracker
+            </h1>
+            <p className="text-gray-600">
+              Track your mood, sleep, exercise, nutrition, and anything else you care about
+            </p>
+          </div>
+          <div className="flex items-center gap-3 text-sm text-gray-600">
+            <span data-testid="user-email" className="truncate max-w-[14rem]">{user?.email}</span>
+            <button
+              onClick={signOut}
+              className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
+            >
+              Log out
+            </button>
+          </div>
         </header>
 
         <div className="mb-6 border-b border-gray-200">
@@ -101,11 +115,25 @@ function AppContent() {
   )
 }
 
-function App() {
+// Shows the login screen until someone is signed in; each account gets its own data
+function Gate() {
+  const { configured, loading, session, recovery, user } = useAuth()
+
+  if (loading) return <div className="min-h-screen flex items-center justify-center text-gray-600">Loading...</div>
+  if (!session || recovery) return <AuthScreen />
+
   return (
-    <HealthDataProvider>
+    <HealthDataProvider key={user.id} userId={user.id}>
       <AppContent />
     </HealthDataProvider>
+  )
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <Gate />
+    </AuthProvider>
   )
 }
 

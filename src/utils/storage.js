@@ -5,6 +5,9 @@ import { isLegacyData, migrateLegacy } from './legacy'
 import { upgradeIds } from './ids'
 
 const STORAGE_KEY = 'healthTrackingData'
+
+// Each account keeps its own data in this browser, so two people sharing a computer never see each other's entries
+const storageKey = (userId) => (userId ? `${STORAGE_KEY}:${userId}` : STORAGE_KEY)
 const FILE_HANDLE_KEY = 'healthTrackingFileHandle'
 
 // All tracked data lives in these three lists. Every tracker, built in or not, is one entry of `trackers`.
@@ -17,9 +20,18 @@ export const EMPTY_DATA = {
 // What a brand new account starts with: the starter trackers and no entries
 export const defaultData = () => ({ ...EMPTY_DATA, trackers: starterTrackers() })
 
-export function loadData() {
+export function loadData(userId) {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY)
+    let stored = localStorage.getItem(storageKey(userId))
+    // Data saved before logins existed belongs to the first account that logs in, then stops being shared
+    if (!stored && userId) {
+      stored = localStorage.getItem(STORAGE_KEY)
+      // Moved (copied, then removed) rather than just removed: React's dev mode loads twice and the second load must still find it
+      if (stored) {
+        localStorage.setItem(storageKey(userId), stored)
+        localStorage.removeItem(STORAGE_KEY)
+      }
+    }
     if (stored) {
       const picked = pickTrackerData(JSON.parse(stored))
       if (Object.keys(picked).length > 0) return mergeData(EMPTY_DATA, picked)
@@ -30,9 +42,9 @@ export function loadData() {
   return defaultData()
 }
 
-export function saveData(data) {
+export function saveData(data, userId) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    localStorage.setItem(storageKey(userId), JSON.stringify(data))
   } catch (error) {
     console.error('Error saving to localStorage:', error)
   }

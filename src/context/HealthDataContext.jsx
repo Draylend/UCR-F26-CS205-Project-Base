@@ -7,7 +7,7 @@ import { newId, createdMs } from '../utils/ids'
 
 const HealthDataContext = createContext()
 
-export function HealthDataProvider({ children }) {
+export function HealthDataProvider({ children, userId }) {
   const [data, setData] = useState(EMPTY_DATA)
   const [isLoaded, setIsLoaded] = useState(false)
   const [fileHandle, setFileHandle] = useState(null)
@@ -19,7 +19,7 @@ export function HealthDataProvider({ children }) {
   useEffect(() => {
     async function initialize() {
       // Load from localStorage first
-      const loaded = loadData()
+      const loaded = loadData(userId)
       setData(loaded)
       setIsLoaded(true)
       
@@ -65,7 +65,7 @@ export function HealthDataProvider({ children }) {
   // Auto-save to localStorage and file when data changes
   useEffect(() => {
     if (isLoaded) {
-      saveData(data)
+      saveData(data, userId)
       saveToFile()
     }
   }, [data, isLoaded])
