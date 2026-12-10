@@ -1,6 +1,6 @@
 import { useHealthData } from '../context/HealthDataContext'
 
-function EntryRow({ entry, dataKey, label, main, detail }) {
+function EntryRow({ entry, label, main, detail }) {
   const { deleteEntry } = useHealthData()
 
   return (
@@ -15,7 +15,7 @@ function EntryRow({ entry, dataKey, label, main, detail }) {
       <button
         onClick={() => {
           if (window.confirm(`Delete this ${label} entry?`)) {
-            deleteEntry(dataKey, entry.id)
+            deleteEntry('entries', entry.id)
           }
         }}
         className="text-red-500 hover:text-red-700 font-medium text-sm ml-4 px-2 py-1 rounded hover:bg-red-50 transition-colors"

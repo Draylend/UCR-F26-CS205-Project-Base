@@ -8,12 +8,53 @@ export const FIELD_TYPES = {
   dropdown: 'Dropdown',
   scale: 'Labeled scale',
   checkbox: 'Yes / No',
+  duration: 'Duration between two times',
+}
+
+export const DEFAULT_GRAPH = { source: 'count', agg: 'sum', days: 7 }
+
+// Hours between two "HH:MM" times, handling a span that crosses midnight (11 PM to 7 AM is 8 hours)
+export function durationHours(from, to) {
+  if (!from || !to) return undefined
+  const [fh, fm] = from.split(':').map(Number)
+  const [th, tm] = to.split(':').map(Number)
+  let minutes = (th * 60 + tm) - (fh * 60 + fm)
+  if (minutes < 0) minutes += 24 * 60
+  return Number((minutes / 60).toFixed(2))
+}
+
+// The value a Time field starts with: 'now' means the current time, anything else is a fixed "HH:MM"
+export function defaultTime(field) {
+  if (field.default === 'now') return new Date().toTimeString().slice(0, 5)
+  return field.default ?? ''
+}
+
+// Starting form values for a tracker (Time fields can start filled in)
+export function initialValues(tracker) {
+  const values = {}
+  tracker.fields.forEach((field) => {
+    if (field.type === 'time' && field.default) values[field.id] = defaultTime(field)
+  })
+  return values
+}
+
+// A duration is worked out from the two Time fields it points at, so it is never typed in
+export function withDurations(tracker, values) {
+  const result = { ...values }
+  tracker.fields.filter(field => field.type === 'duration').forEach((field) => {
+    const hours = durationHours(values[field.from], values[field.to])
+    if (hours === undefined) delete result[field.id]
+    else result[field.id] = hours
+  })
+  return result
 }
 
 export function formatFieldValue(field, value) {
   if (field.type === 'checkbox') return value ? 'Yes' : 'No'
   if (field.type === 'date') return formatInputDate(value)
   if (field.type === 'time') return formatClock(value)
+  if (field.type === 'duration') return `${value} hrs`
+  if (field.type === 'number') return `${value}${field.unit ? ` ${field.unit}` : ''}`
   // Dropdown and scale options are looked up by id; on a scale the id is the number itself
   const optionLabel = field.options.find(option => option.id === value)?.label ?? '(unknown)'
   if (field.type === 'dropdown') return optionLabel
@@ -31,9 +72,9 @@ export function describeEntry(tracker, entry) {
 
 // Per-day points for the tracker's graph, plus a summary number and a description of what is plotted
 export function getGraph(tracker, entries) {
-  const { source, agg, days } = tracker.graph
+  const { source, agg, days } = tracker.graph ?? DEFAULT_GRAPH
   const field = tracker.fields.find(f => f.id === source)
-  const average = (field?.type === 'number' || field?.type === 'scale') && agg === 'avg'
+  const average = field && field.type !== 'checkbox' && agg === 'avg'
 
   const points = getLastNDays(days).map(({ dateStr, dayName }) => {
     const dayEntries = entries.filter(entry => entry.trackerId === tracker.id && entry.date === dateStr)
@@ -57,14 +98,21 @@ export function getGraph(tracker, entries) {
   return { points, summary: Number(summary.toFixed(1)), what, days, whole: !field || field.type === 'checkbox' }
 }
 
-// Imported JSON can be hand-edited, so malformed custom data is rejected instead of crashing the UI
+// Imported JSON can be hand-edited, so malformed tracker data is rejected instead of crashing the UI
 export function isValidTracker(tracker) {
   return typeof tracker?.name === 'string'
-    && [7, 30].includes(tracker.graph?.days)
+    && tracker.id !== undefined
+    && (tracker.graph === undefined || [7, 30].includes(tracker.graph.days))
     && Array.isArray(tracker.fields)
     && tracker.fields.every(f => f?.id !== undefined && typeof f.label === 'string' && f.type in FIELD_TYPES && Array.isArray(f.options))
+    && tracker.fields.filter(f => f.type === 'duration').every(f => (
+      ['from', 'to'].every(key => tracker.fields.some(other => other.id === f[key] && other.type === 'time'))
+    ))
 }
 
 export function isValidEntry(entry) {
-  return typeof entry?.values === 'object' && entry.values !== null
+  return entry?.id !== undefined
+    && entry.trackerId !== undefined
+    && typeof entry.date === 'string'
+    && typeof entry.values === 'object' && entry.values !== null
 }

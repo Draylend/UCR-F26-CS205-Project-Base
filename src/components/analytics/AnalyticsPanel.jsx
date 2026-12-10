@@ -7,15 +7,14 @@ import HeatmapSection from './HeatmapSection'
 import CorrelationSection from './CorrelationSection'
 import PredictionSection from './PredictionSection'
 
-// trackerKey is 'mood', 'sleep', 'exercise', 'nutrition' or 'custom-<id>' (then tracker is its definition)
-function AnalyticsPanel({ trackerKey, tracker }) {
+function AnalyticsPanel({ tracker }) {
   const { data, variables } = useHealthData()
-  const pageVars = variables.filter((variable) => variable.tracker === trackerKey)
-  const enabled = tracker ? analyticsOf(tracker) : null
+  const pageVars = variables.filter((variable) => variable.tracker === tracker.id)
+  const enabled = analyticsOf(tracker)
 
   // The heatmap needs a labeled scale; custom trackers can switch sections off in their editor
   const sections = SECTIONS.filter((section) =>
-    (!enabled || enabled[section.id]) && (section.id !== 'heatmap' || pageVars.some((variable) => variable.scale))
+    enabled[section.id] && (section.id !== 'heatmap' || pageVars.some((variable) => variable.scale))
   )
   const [selected, setSelected] = useState(sections[0]?.id)
 
@@ -44,7 +43,7 @@ function AnalyticsPanel({ trackerKey, tracker }) {
       </div>
 
       {active === 'trends' && <TrendsSection pageVars={pageVars} />}
-      {active === 'goals' && <GoalsSection trackerKey={trackerKey} pageVars={pageVars} entries={pageEntries(data, trackerKey)} />}
+      {active === 'goals' && <GoalsSection trackerKey={tracker.id} pageVars={pageVars} entries={pageEntries(data, tracker.id)} />}
       {active === 'heatmap' && <HeatmapSection pageVars={pageVars.filter((variable) => variable.scale)} />}
       {active === 'correlation' && <CorrelationSection pageVars={pageVars} />}
       {active === 'prediction' && <PredictionSection pageVars={pageVars} />}

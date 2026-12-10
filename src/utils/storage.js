@@ -1,31 +1,32 @@
-import { isValidTracker, isValidEntry } from './customTrackers'
-import { isValidGoal } from './variables'
+import { isValidTracker, isValidEntry } from './trackers'
+import { isValidGoal, pruneGoals } from './variables'
+import { starterTrackers } from './starters'
+import { isLegacyData, migrateLegacy } from './legacy'
 
 const STORAGE_KEY = 'healthTrackingData'
 const FILE_HANDLE_KEY = 'healthTrackingFileHandle'
 
-// Keep track of all types of tracked data here
+// All tracked data lives in these three lists. Every tracker, built in or not, is one entry of `trackers`.
 export const EMPTY_DATA = {
-  moodEntries: [],
-  sleepEntries: [],
-  exerciseEntries: [],
-  nutritionEntries: [],
-  weightEntries: [],
-  customTrackers: [], // definitions of user-created trackers
-  customEntries: [], // entries for all custom trackers, linked by trackerId
+  trackers: [], // tracker definitions: name, fields, analytics settings
+  entries: [], // entries for all trackers, linked by trackerId
   goals: [], // daily goals set on the analytics panels
 }
+
+// What a brand new account starts with: the starter trackers and no entries
+export const defaultData = () => ({ ...EMPTY_DATA, trackers: starterTrackers() })
 
 export function loadData() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (stored) {
-      return { ...EMPTY_DATA, ...pickTrackerData(JSON.parse(stored)) }
+      const picked = pickTrackerData(JSON.parse(stored))
+      if (Object.keys(picked).length > 0) return mergeData(EMPTY_DATA, picked)
     }
   } catch (error) {
     console.error('Error loading from localStorage:', error)
   }
-  return EMPTY_DATA
+  return defaultData()
 }
 
 export function saveData(data) {
@@ -36,21 +37,29 @@ export function saveData(data) {
   }
 }
 
-// Keeps only known tracker keys whose value is an array (used for stored, imported and file data)
-export function pickTrackerData(obj) {
-  const picked = Object.fromEntries(
-    Object.keys(EMPTY_DATA)
-      .filter((key) => Array.isArray(obj?.[key]))
-      .map((key) => [key, obj[key]])
-  )
-  // Custom data is all or nothing, so a malformed file can't wipe or break the custom trackers you already have
-  const customIsValid = (picked.customTrackers ?? []).every(isValidTracker) && (picked.customEntries ?? []).every(isValidEntry)
-  if (!customIsValid) {
-    delete picked.customTrackers
-    delete picked.customEntries
+// Validates stored, imported and file data. Files in the old per-tracker format are converted first.
+// Trackers and entries are all or nothing, so a malformed file can't wipe or break what you already have.
+export function pickTrackerData(raw) {
+  const obj = isLegacyData(raw) ? migrateLegacy(raw) : raw
+  const picked = {}
+
+  const { trackers, entries } = obj ?? {}
+  const trackersOk = Array.isArray(trackers) && Array.isArray(entries)
+    && trackers.every(isValidTracker)
+    && new Set(trackers.map((tracker) => tracker.id)).size === trackers.length
+    && entries.every((entry) => isValidEntry(entry) && trackers.some((tracker) => tracker.id === entry.trackerId))
+  if (trackersOk) {
+    picked.trackers = trackers
+    picked.entries = entries
   }
-  if (picked.goals && !picked.goals.every(isValidGoal)) delete picked.goals
+  if (Array.isArray(obj?.goals) && obj.goals.every(isValidGoal)) picked.goals = obj.goals
   return picked
+}
+
+// Applies validated data over the current data and drops goals whose tracker or field is gone
+export function mergeData(base, picked) {
+  const merged = { ...base, ...picked }
+  return { ...merged, goals: pruneGoals(merged.trackers, merged.goals) }
 }
 
 export function saveFileHandleInfo(fileHandle) {

@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
-import { FIELD_TYPES } from '../utils/customTrackers'
+import { FIELD_TYPES, DEFAULT_GRAPH } from '../utils/trackers'
 import { SECTIONS, analyticsOf, fieldDaily } from '../utils/variables'
 import { MOOD_LABELS, SLEEP_QUALITY_LABELS, AGREEMENT_LABELS, SATISFACTION_LABELS, FREQUENCY_LABELS, DIFFICULTY_LABELS } from '../utils/labels'
 
-const RESERVED_NAMES = ['dashboard', 'mood', 'sleep', 'exercise', 'nutrition', 'weight', 'history', 'data management']
+const RESERVED_NAMES = ['dashboard', 'history', 'data management']
 const inputClass = 'mt-1 w-full border border-gray-300 rounded-lg px-2 py-1 focus:ring-2 focus:ring-indigo-500 focus:border-transparent'
 const linkButton = 'text-sm font-medium px-2 py-1 rounded transition-colors whitespace-nowrap shrink-0'
 
@@ -17,14 +17,31 @@ const hasOptions = (field) => field.type === 'dropdown' || field.type === 'scale
 const scaleOptions = (min, max, existing) =>
   Array.from({ length: max - min + 1 }, (_, i) => ({ id: min + i, label: existing.find(o => o.id === min + i)?.label ?? '' }))
 
+// Only keep the settings that belong to the field's type
+function cleanField(field) {
+  const { unit, allowNegative, default: startsAs, from, to, ...rest } = field
+  return {
+    ...rest,
+    label: field.label.trim(),
+    required: field.type === 'checkbox' || field.type === 'duration' ? false : field.required,
+    options: hasOptions(field) ? field.options.map(option => ({ ...option, label: option.label.trim() })) : [],
+    ...(field.type === 'number' && unit?.trim() ? { unit: unit.trim() } : {}),
+    ...(field.type === 'number' && allowNegative ? { allowNegative: true } : {}),
+    ...(field.type === 'time' && startsAs ? { default: startsAs } : {}),
+    ...(field.type === 'duration' ? { from, to } : {}),
+  }
+}
+
 // tracker = existing tracker to edit, or null to create a new one
-function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
-  const { data, saveCustomTracker, deleteCustomTracker } = useHealthData()
-  const entries = tracker ? data.customEntries.filter(entry => entry.trackerId === tracker.id) : []
+function TrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
+  const { data, saveTracker, deleteTracker } = useHealthData()
+  const entries = tracker ? data.entries.filter(entry => entry.trackerId === tracker.id) : []
   const [name, setName] = useState(tracker?.name ?? '')
+  const [dateLabel, setDateLabel] = useState(tracker?.dateLabel ?? '')
+  const [oncePerDay, setOncePerDay] = useState(Boolean(tracker?.oncePerDay))
   const [fields, setFields] = useState(tracker?.fields ?? [blankField([])])
   // The Analytics panel draws the tracker's charts now. This summary setting is only kept for the dashboard's tracker graphs.
-  const graph = tracker?.graph ?? { source: 'count', agg: 'sum', days: 7 }
+  const graph = tracker?.graph ?? DEFAULT_GRAPH
   const [analytics, setAnalytics] = useState(analyticsOf(tracker ?? {}))
 
   // How many saved entries rely on a field / dropdown option (these are locked against deletion)
@@ -32,7 +49,10 @@ function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
   const optionUses = (fieldId, optionId) => entries.filter(entry => entry.values[fieldId] === optionId).length
   const usedNumbers = (field) => field.options.map(option => option.id).filter(id => optionUses(field.id, id) > 0)
 
-  const plottable = fields.filter(field => ['number', 'scale', 'checkbox'].includes(field.type))
+  const plottable = fields.filter(field => ['number', 'scale', 'checkbox', 'duration'].includes(field.type))
+  const timeFields = fields.filter(field => field.type === 'time')
+  // A duration is worked out from two Time fields, so those can't be removed while it uses them
+  const usedByDuration = (field) => fields.some(f => f.type === 'duration' && (f.from === field.id || f.to === field.id))
   const source = plottable.some(field => field.id === graph.source) ? graph.source : 'count'
 
   const updateField = (id, changes) => setFields(fs => fs.map(field => (field.id === id ? { ...field, ...changes } : field)))
@@ -41,7 +61,11 @@ function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
     let options = field.options
     if (type === 'scale') options = scaleOptions(1, 5, [])
     else if (field.type === 'scale') options = []
-    updateField(field.id, { type, options, daily: type === 'scale' ? 'avg' : 'sum' })
+    const times = fields.filter(f => f.type === 'time')
+    updateField(field.id, {
+      type, options, daily: type === 'scale' ? 'avg' : 'sum',
+      ...(type === 'duration' ? { from: times[0]?.id, to: times[1]?.id, required: false } : {}),
+    })
   }
   const setRange = (field, min, max) => updateField(field.id, { options: scaleOptions(min, max, field.options) })
   const applyPreset = (field, name) => updateField(field.id, {
@@ -54,12 +78,13 @@ function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
   const error = [
     [!name.trim(), 'Give your tracker a name.'],
     [RESERVED_NAMES.includes(name.trim().toLowerCase()), 'That name is used by a built-in tab. Pick another.'],
-    [data.customTrackers.some(t => t.id !== tracker?.id && t.name.toLowerCase() === name.trim().toLowerCase()), 'Another custom tracker already has that name.'],
+    [data.trackers.some(t => t.id !== tracker?.id && t.name.toLowerCase() === name.trim().toLowerCase()), 'Another tracker already has that name.'],
     [fields.length === 0, 'Add at least one field.'],
     [labels.includes(''), 'Every field needs a name.'],
     [new Set(labels).size < labels.length, 'Field names must be unique.'],
     [dropdowns.some(field => field.options.length === 0), 'Dropdown fields need at least one option.'],
     [choices.some(field => field.options.some(option => !option.label.trim())), "Dropdown options and scale names can't be blank."],
+    [fields.some(field => field.type === 'duration' && (field.from === undefined || field.to === undefined || field.from === field.to || !timeFields.some(f => f.id === field.from) || !timeFields.some(f => f.id === field.to))), 'A duration needs two different Time fields to measure between. Add them first.'],
     [choices.some(field => new Set(field.options.map(option => option.label.trim().toLowerCase())).size < field.options.length), 'Dropdown options and scale names must be unique.'],
   ].find(([failed]) => failed)?.[1]
 
@@ -67,26 +92,24 @@ function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
     if (error) return
 
     const saved = {
+      ...tracker, // keeps what this screen doesn't edit, like which starter tracker it was
       id: tracker?.id ?? Date.now(),
       name: name.trim(),
-      fields: fields.map(field => ({
-        ...field,
-        label: field.label.trim(),
-        required: field.type === 'checkbox' ? false : field.required,
-        options: hasOptions(field) ? field.options.map(option => ({ ...option, label: option.label.trim() })) : [],
-      })),
+      dateLabel: dateLabel.trim() || undefined,
+      oncePerDay,
+      fields: fields.map(cleanField),
       graph: { ...graph, source },
       analytics,
     }
 
-    saveCustomTracker(saved)
+    saveTracker(saved)
     onDone(saved.id)
   }
 
   const handleDelete = () => {
     const count = `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`
     if (window.confirm(`Delete "${tracker.name}" and its ${count}? This cannot be undone.`)) {
-      deleteCustomTracker(tracker.id)
+      deleteTracker(tracker.id)
       onDeleted()
     }
   }
@@ -94,7 +117,7 @@ function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
   return (
     <div className="bg-white rounded-lg shadow-lg p-6 lg:max-w-3xl">
       <h2 className="text-2xl font-semibold text-gray-800 mb-2">
-        {tracker ? 'Edit Tracker' : 'New Custom Tracker'}
+        {tracker ? 'Edit Tracker' : 'New Tracker'}
       </h2>
       <p className="text-gray-600 mb-4">
         {tracker
@@ -112,6 +135,17 @@ function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
           className={inputClass}
         />
       </label>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+        <label className="text-sm text-gray-600">
+          Name for the date (optional)
+          <input type="text" value={dateLabel} onChange={(e) => setDateLabel(e.target.value)} placeholder="e.g. Woke up on" className={inputClass} />
+        </label>
+        <label className="flex items-center gap-2 text-sm text-gray-600 sm:self-end sm:pb-1">
+          <input type="checkbox" checked={oncePerDay} onChange={(e) => setOncePerDay(e.target.checked)} />
+          One entry per day (a new one replaces it)
+        </label>
+      </div>
 
       <h3 className="text-lg font-semibold text-gray-800 mb-2">Fields</h3>
       <div className="space-y-3 mb-3">
@@ -145,7 +179,7 @@ function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
                 </label>
               </div>
 
-              {field.type !== 'checkbox' && (
+              {field.type !== 'checkbox' && field.type !== 'duration' && (
                 <label className="flex items-center gap-2 text-sm text-gray-600">
                   <input
                     type="checkbox"
@@ -156,12 +190,64 @@ function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
                 </label>
               )}
 
-              {(field.type === 'number' || field.type === 'scale') && (
+              {field.type === 'number' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="text-sm text-gray-600">
+                    Unit (optional)
+                    <input type="text" value={field.unit ?? ''} onChange={(e) => updateField(field.id, { unit: e.target.value })} placeholder="e.g. cups" className={inputClass} />
+                  </label>
+                  <label className="flex items-center gap-2 text-sm text-gray-600 sm:self-end sm:pb-1">
+                    <input type="checkbox" checked={Boolean(field.allowNegative)} onChange={(e) => updateField(field.id, { allowNegative: e.target.checked })} />
+                    Allow negative numbers
+                  </label>
+                </div>
+              )}
+
+              {field.type === 'time' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="text-sm text-gray-600">
+                    Starts as
+                    <select
+                      value={field.default === 'now' ? 'now' : field.default ? 'fixed' : ''}
+                      onChange={(e) => updateField(field.id, { default: e.target.value === 'now' ? 'now' : e.target.value === 'fixed' ? '12:00' : undefined })}
+                      className={inputClass}
+                    >
+                      <option value="">Blank</option>
+                      <option value="now">The current time</option>
+                      <option value="fixed">A set time</option>
+                    </select>
+                  </label>
+                  {field.default && field.default !== 'now' && (
+                    <label className="text-sm text-gray-600">
+                      Time
+                      <input type="time" value={field.default} onChange={(e) => updateField(field.id, { default: e.target.value || '12:00' })} className={inputClass} />
+                    </label>
+                  )}
+                </div>
+              )}
+
+              {field.type === 'duration' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {[['from', 'From this time'], ['to', 'To this time']].map(([key, label]) => (
+                    <label key={key} className="text-sm text-gray-600">
+                      {label}
+                      <select value={field[key] ?? ''} onChange={(e) => updateField(field.id, { [key]: Number(e.target.value) })} className={inputClass}>
+                        <option value="" disabled>Choose a Time field...</option>
+                        {timeFields.map(f => <option key={f.id} value={f.id}>{f.label || '(unnamed field)'}</option>)}
+                      </select>
+                    </label>
+                  ))}
+                  <p className="text-xs text-gray-500 sm:col-span-2">Hours between the two times, worked out for you (a span past midnight counts correctly).</p>
+                </div>
+              )}
+
+              {(field.type === 'number' || field.type === 'scale' || field.type === 'duration') && (
                 <label className="text-sm text-gray-600 block">
                   In analytics, combine several entries in one day by
                   <select value={fieldDaily(field)} onChange={(e) => updateField(field.id, { daily: e.target.value })} className={inputClass}>
                     <option value="sum">Adding them up</option>
                     <option value="avg">Averaging them</option>
+                    <option value="last">Using the latest one</option>
                   </select>
                 </label>
               )}
@@ -263,8 +349,9 @@ function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
                 </p>
                 <button
                   onClick={() => setFields(fs => fs.filter(f => f.id !== field.id))}
-                  disabled={uses > 0}
-                  className={`${linkButton} ${uses > 0 ? 'text-gray-400 cursor-not-allowed' : 'text-red-500 hover:text-red-700 hover:bg-red-50'}`}
+                  disabled={uses > 0 || usedByDuration(field)}
+                  title={usedByDuration(field) ? 'A duration field measures between this time and another' : undefined}
+                  className={`${linkButton} ${uses > 0 || usedByDuration(field) ? 'text-gray-400 cursor-not-allowed' : 'text-red-500 hover:text-red-700 hover:bg-red-50'}`}
                 >
                   Remove field
                 </button>
@@ -326,4 +413,4 @@ function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
   )
 }
 
-export default CustomTrackerEditor
+export default TrackerEditor

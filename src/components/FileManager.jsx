@@ -60,7 +60,7 @@ function FileManager() {
   }
 
   const handleClear = () => {
-    if (window.confirm('Are you sure you want to clear all data? This cannot be undone.')) {
+    if (window.confirm('Clear all data? This deletes every entry and custom tracker and restores the starter trackers. It cannot be undone.')) {
       clearData()
       setImportText('')
       setImportSuccess(true)
@@ -173,7 +173,7 @@ function FileManager() {
               id="importText"
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
-              placeholder='{"moodEntries": [...], "sleepEntries": [...], "exerciseEntries": [...], "nutritionEntries": [...], "weightEntries": [...], "customTrackers": [...], "customEntries": [...], "goals": [...] }'
+              placeholder='{"trackers": [...], "entries": [...], "goals": [...] }'
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-mono text-sm"
               rows="8"
             />
@@ -210,65 +210,17 @@ function FileManager() {
         <div className="border-t border-gray-200 pt-4">
           <h3 className="text-lg font-medium text-gray-700 mb-2">Data Format</h3>
           <p className="text-xs text-gray-600 mb-2">
-            Your JSON file should follow this structure:
+            Every tracker, including Mood, Sleep, Exercise, Nutrition and Weight, uses the same structure:
           </p>
           <pre className="bg-gray-50 p-3 rounded text-xs overflow-auto max-h-72">
 {`{
-  "moodEntries": [
-    {
-      "id": 1234567890,
-      "mood": 4,
-      "timestamp": "2024-01-15T12:00:00.000Z",
-      "time": "12:00 PM",
-      "date": "1/15/2024",
-      "note": "Optional journal note"
-    }
-  ],
-  "sleepEntries": [
-    {
-      "id": 1234567890,
-      "date": "1/16/2024",
-      "bedtime": "23:30",
-      "wakeTime": "07:00",
-      "hours": 7.5,
-      "quality": 4,
-      "note": ""
-    }
-  ],
-  "exerciseEntries": [
-    {
-      "id": 1234567890,
-      "date": "1/16/2024",
-      "type": "Running",
-      "duration": 30,
-      "calories": 300,
-      "note": ""
-    }
-  ],
-  "nutritionEntries": [
-    {
-      "id": 1234567890,
-      "date": "1/16/2024",
-      "time": "12:30",
-      "meal": "Chicken salad",
-      "calories": 450,
-      "note": ""
-    }
-  ],
-  "weightEntries": [
-    {
-      "id": 1234567890,
-      "date": "1/16/2024",
-      "weight": 165.4,
-      "note": ""
-    }
-  ],
-  "customTrackers": [
+  "trackers": [
     {
       "id": 1234567890,
       "name": "Water",
+      "oncePerDay": false,
       "fields": [
-        { "id": 1, "label": "Glasses", "type": "number", "required": true, "options": [] },
+        { "id": 1, "label": "Glasses", "type": "number", "unit": "glasses", "required": true, "options": [], "daily": "sum" },
         {
           "id": 2, "label": "Source", "type": "dropdown", "required": false,
           "options": [{ "id": 1, "label": "Tap" }, { "id": 2, "label": "Bottled" }]
@@ -278,41 +230,40 @@ function FileManager() {
           "options": [{ "id": 0, "label": "None" }, { "id": 1, "label": "Mild" }, { "id": 2, "label": "Strong" }]
         }
       ],
-      "graph": { "source": 1, "agg": "sum", "days": 7 },
       "analytics": { "trends": true, "goals": true, "heatmap": true, "correlation": true, "prediction": true }
     }
   ],
-  "customEntries": [
+  "entries": [
     {
       "id": 1234567891,
       "trackerId": 1234567890,
       "date": "1/16/2024",
       "values": { "1": 3, "2": 1, "3": 2 },
-      "note": ""
+      "note": "Optional note"
     }
   ],
   "goals": [
-    { "id": 1, "tracker": "sleep", "variable": "sleep.hours", "comparator": "atLeast", "target": 7 }
+    { "id": 1, "tracker": 1234567890, "variable": "1234567890.1", "comparator": "atLeast", "target": 6 }
   ]
 }`}
           </pre>
           <p className="text-xs text-gray-600 mt-2">
-            <code>note</code> is optional on every entry. Duration is in minutes, weight in lbs, and
-            sleep and meal times use 24-hour HH:MM.
-          </p>
-          <p className="text-xs text-gray-600 mt-2">
-            Custom tracker values are keyed by field <code>id</code>, and dropdown values store the option{' '}
+            Entry <code>values</code> are keyed by field <code>id</code>. Dropdown values store the option{' '}
             <code>id</code>. For a <code>scale</code> field each option <code>id</code> is a number on the scale
             (such as 1 to 5), its <code>label</code> is that number&apos;s name, and entries store the number.
-            Field types: number, text, date, time, dropdown, scale, checkbox. The{' '}
-            <code>graph</code> (used by the dashboard): <code>source</code> is &quot;count&quot; or a field id, <code>agg</code> is
-            &quot;sum&quot; or &quot;avg&quot;, and <code>days</code> is 7 or 30. Optional <code>analytics</code> on a custom tracker turns the
-            Analytics sections on or off (missing means all on), and a number or scale field can set{' '}
-            <code>&quot;daily&quot;: &quot;sum&quot;</code> or <code>&quot;avg&quot;</code> for how several entries in one day are
-            combined. Goals: <code>tracker</code> is mood, sleep, exercise, nutrition or <code>custom-&lt;tracker id&gt;</code>,{' '}
-            <code>variable</code> is a name such as <code>sleep.hours</code> or <code>custom-&lt;tracker id&gt;.&lt;field id&gt;</code>,
-            and <code>comparator</code> is &quot;atLeast&quot; or &quot;atMost&quot;. If the custom tracker or goal data in a
-            file is malformed, all of it is skipped on import.
+            Field types: number, text, date, time, dropdown, scale, checkbox, duration. A{' '}
+            <code>duration</code> field has <code>from</code> and <code>to</code> (the ids of two time fields) and stores
+            the hours between them. Time fields can have a <code>default</code> of &quot;now&quot; or &quot;HH:MM&quot;;
+            number fields can have a <code>unit</code> and <code>allowNegative</code>. With <code>oncePerDay</code>, a new
+            entry replaces the earlier one on the same date. In analytics, <code>daily</code> says how several
+            entries in one day are combined: &quot;sum&quot;, &quot;avg&quot; or &quot;last&quot;.
+          </p>
+          <p className="text-xs text-gray-600 mt-2">
+            A goal&apos;s <code>variable</code> is <code>&lt;tracker id&gt;.&lt;field id&gt;</code> (or{' '}
+            <code>&lt;tracker id&gt;.count</code> for entries per day), and <code>comparator</code> is
+            &quot;atLeast&quot; or &quot;atMost&quot;. Trackers and entries are imported together: if either is malformed,
+            or an entry points at a missing tracker, both are skipped. Files saved in the older format (separate{' '}
+            <code>moodEntries</code>, <code>sleepEntries</code> and so on) are converted automatically.
           </p>
         </div>
       </div>

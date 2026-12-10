@@ -1,7 +1,8 @@
 import { createContext, useContext, useState, useEffect, useRef, useMemo } from 'react'
-import { EMPTY_DATA, loadData, saveData, pickTrackerData, saveFileHandleInfo, getFileHandleInfo } from '../utils/storage'
+import { EMPTY_DATA, defaultData, loadData, saveData, pickTrackerData, mergeData, saveFileHandleInfo, getFileHandleInfo } from '../utils/storage'
 import { createFile, openFile, writeFile, readFile } from '../utils/fileOperations'
-import { buildVariables, customVariables } from '../utils/variables'
+import { buildVariables, pruneGoals } from '../utils/variables'
+import { STARTERS, createStarter } from '../utils/starters'
 
 const HealthDataContext = createContext()
 
@@ -38,7 +39,7 @@ export function HealthDataProvider({ children }) {
             const storageDate = ids.length > 0 ? new Date(Math.max(...ids)) : null
             
             if (!storageDate || (fileDate && fileDate > storageDate)) {
-              setData({ ...loaded, ...fileData })
+              setData(mergeData(loaded, fileData))
             }
           }
         }
@@ -108,14 +109,14 @@ export function HealthDataProvider({ children }) {
       
       const fileData = pickTrackerData(await readFile(handle))
       if (Object.keys(fileData).length > 0) {
-        setData(d => ({ ...d, ...fileData }))
+        setData(d => mergeData(d, fileData))
         return true
       }
     }
     return false
   }
 
-  // `key` is a tracker key from EMPTY_DATA, e.g. 'moodEntries'
+  // `key` is one of the lists in EMPTY_DATA: 'trackers', 'entries' or 'goals'
   const addEntry = (key, entry) => {
     setData(d => ({ ...d, [key]: [...d[key], entry] }))
   }
@@ -128,32 +129,48 @@ export function HealthDataProvider({ children }) {
     setData(d => ({ ...d, [key]: d[key].map(item => (item.id === id ? entry : item)) }))
   }
 
-  // Adds a new custom tracker or replaces an existing one
-  const saveCustomTracker = (tracker) => {
+  // Saves a logged entry. A tracker set to once per day replaces that day's earlier entry instead of adding another.
+  const addTrackerEntry = (entry) => {
     setData(d => {
-      const exists = d.customTrackers.some(t => t.id === tracker.id)
-      const validVariables = customVariables(tracker, []).map(variable => variable.key)
-      return {
-        ...d,
-        customTrackers: exists ? d.customTrackers.map(t => (t.id === tracker.id ? tracker : t)) : [...d.customTrackers, tracker],
-        // A goal on a removed field must go, or it would attach to a new field that reuses the id
-        goals: d.goals.filter(goal => goal.tracker !== `custom-${tracker.id}` || validVariables.includes(goal.variable)),
-      }
+      const tracker = d.trackers.find(t => t.id === entry.trackerId)
+      const kept = tracker?.oncePerDay
+        ? d.entries.filter(e => !(e.trackerId === entry.trackerId && e.date === entry.date))
+        : d.entries
+      return { ...d, entries: [...kept, entry] }
     })
   }
 
-  // Removes a custom tracker's definition together with all of its entries and goals
-  const deleteCustomTracker = (id) => {
+  // Adds a new tracker or replaces an existing one
+  const saveTracker = (tracker) => {
+    setData(d => {
+      const exists = d.trackers.some(t => t.id === tracker.id)
+      const trackers = exists ? d.trackers.map(t => (t.id === tracker.id ? tracker : t)) : [...d.trackers, tracker]
+      return { ...d, trackers, goals: pruneGoals(trackers, d.goals) }
+    })
+  }
+
+  // Removes a tracker's definition together with all of its entries and goals
+  const deleteTracker = (id) => {
     setData(d => ({
       ...d,
-      customTrackers: d.customTrackers.filter(tracker => tracker.id !== id),
-      customEntries: d.customEntries.filter(entry => entry.trackerId !== id),
-      goals: d.goals.filter(goal => goal.tracker !== `custom-${id}`),
+      trackers: d.trackers.filter(tracker => tracker.id !== id),
+      entries: d.entries.filter(entry => entry.trackerId !== id),
+      goals: d.goals.filter(goal => goal.tracker !== id),
     }))
   }
 
+  // Brings back starter trackers (Mood, Sleep, ...) that were deleted
+  const restoreStarters = (keys) => {
+    setData(d => {
+      const now = Date.now()
+      const missing = keys.filter(key => key in STARTERS && !d.trackers.some(t => t.starter === key))
+      return { ...d, trackers: [...d.trackers, ...missing.map((key, i) => createStarter(key, now + i))] }
+    })
+  }
+
+  // Back to a fresh account: the starter trackers and nothing logged
   const clearData = () => {
-    setData(EMPTY_DATA)
+    setData(defaultData())
   }
 
   const exportData = () => {
@@ -165,7 +182,7 @@ export function HealthDataProvider({ children }) {
     try {
       const imported = pickTrackerData(JSON.parse(jsonString))
       if (Object.keys(imported).length === 0) return false
-      setData(d => ({ ...d, ...imported }))
+      setData(d => mergeData(d, imported))
       return true
     } catch (error) {
       console.error('Error importing data:', error)
@@ -181,8 +198,10 @@ export function HealthDataProvider({ children }) {
         addEntry,
         deleteEntry,
         updateEntry,
-        saveCustomTracker,
-        deleteCustomTracker,
+        addTrackerEntry,
+        saveTracker,
+        deleteTracker,
+        restoreStarters,
         clearData,
         exportData,
         importData,
