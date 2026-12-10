@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { formatInputDate, byDateDesc, getTodayInput } from '../utils/helpers'
 import { describeEntry, initialValues, withDurations } from '../utils/trackers'
+import { newId } from '../utils/ids'
 import NoteInput from '../components/NoteInput'
 import EntryRow from '../components/EntryRow'
 import TrackerEditor from '../components/TrackerEditor'
@@ -107,7 +108,8 @@ function Tracker({ tracker, onDeleted }) {
     })
 
     addTrackerEntry({
-      id: Date.now(),
+      id: newId(),
+      createdAt: new Date().toISOString(),
       trackerId: tracker.id,
       date: formatInputDate(date),
       values: withDurations(tracker, entryValues),

@@ -2,6 +2,7 @@ import { isValidTracker, isValidEntry } from './trackers'
 import { isValidGoal, pruneGoals } from './variables'
 import { starterTrackers } from './starters'
 import { isLegacyData, migrateLegacy } from './legacy'
+import { upgradeIds } from './ids'
 
 const STORAGE_KEY = 'healthTrackingData'
 const FILE_HANDLE_KEY = 'healthTrackingFileHandle'
@@ -48,11 +49,14 @@ export function pickTrackerData(raw) {
     && trackers.every(isValidTracker)
     && new Set(trackers.map((tracker) => tracker.id)).size === trackers.length
     && entries.every((entry) => isValidEntry(entry) && trackers.some((tracker) => tracker.id === entry.trackerId))
+  const goalsOk = Array.isArray(obj?.goals) && obj.goals.every(isValidGoal)
   if (trackersOk) {
-    picked.trackers = trackers
-    picked.entries = entries
+    // Older data has numeric ids; this turns them into UUIDs (and leaves UUID data alone)
+    Object.assign(picked, upgradeIds({ trackers, entries, goals: goalsOk ? obj.goals : [] }))
+    if (!goalsOk) delete picked.goals
+  } else if (goalsOk) {
+    picked.goals = obj.goals
   }
-  if (Array.isArray(obj?.goals) && obj.goals.every(isValidGoal)) picked.goals = obj.goals
   return picked
 }
 

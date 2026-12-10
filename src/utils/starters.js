@@ -1,4 +1,5 @@
 import { MOOD_LABELS, SLEEP_QUALITY_LABELS } from './labels'
+import { newId } from './ids'
 
 const options = (labels) => Object.entries(labels).map(([id, label]) => ({ id: Number(id), label }))
 const listOptions = (names) => names.map((label, i) => ({ id: i + 1, label }))
@@ -65,6 +66,7 @@ export function createStarter(key, id) {
   const { fields, graph, ...rest } = STARTERS[key]
   return {
     id,
+    createdAt: new Date().toISOString(),
     starter: key,
     ...rest,
     fields: fields.map(field => ({ ...field, options: field.options.map(option => ({ ...option })) })),
@@ -73,7 +75,6 @@ export function createStarter(key, id) {
   }
 }
 
-// Ids come from the clock like every other tracker's, so they stay unique
-export function starterTrackers(keys = STARTER_KEYS, now = Date.now()) {
-  return keys.map((key, i) => createStarter(key, now + i))
+export function starterTrackers(keys = STARTER_KEYS) {
+  return keys.map((key) => createStarter(key, newId()))
 }

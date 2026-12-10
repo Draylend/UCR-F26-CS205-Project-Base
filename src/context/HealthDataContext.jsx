@@ -3,6 +3,7 @@ import { EMPTY_DATA, defaultData, loadData, saveData, pickTrackerData, mergeData
 import { createFile, openFile, writeFile, readFile } from '../utils/fileOperations'
 import { buildVariables, pruneGoals } from '../utils/variables'
 import { STARTERS, createStarter } from '../utils/starters'
+import { newId, createdMs } from '../utils/ids'
 
 const HealthDataContext = createContext()
 
@@ -35,8 +36,8 @@ export function HealthDataProvider({ children }) {
           const fileData = pickTrackerData(file)
           if (Object.keys(fileData).length > 0) {
             const fileDate = file.lastSaved ? new Date(file.lastSaved) : null
-            const ids = Object.values(loaded).flat().map(e => e.id)
-            const storageDate = ids.length > 0 ? new Date(Math.max(...ids)) : null
+            const times = Object.values(loaded).flat().map(createdMs).filter(Boolean)
+            const storageDate = times.length > 0 ? new Date(Math.max(...times)) : null
             
             if (!storageDate || (fileDate && fileDate > storageDate)) {
               setData(mergeData(loaded, fileData))
@@ -162,9 +163,8 @@ export function HealthDataProvider({ children }) {
   // Brings back starter trackers (Mood, Sleep, ...) that were deleted
   const restoreStarters = (keys) => {
     setData(d => {
-      const now = Date.now()
       const missing = keys.filter(key => key in STARTERS && !d.trackers.some(t => t.starter === key))
-      return { ...d, trackers: [...d.trackers, ...missing.map((key, i) => createStarter(key, now + i))] }
+      return { ...d, trackers: [...d.trackers, ...missing.map((key) => createStarter(key, newId()))] }
     })
   }
 

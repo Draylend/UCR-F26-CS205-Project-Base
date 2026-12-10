@@ -1,5 +1,5 @@
 import { mean } from './stats'
-import { formatClock } from './helpers'
+import { formatClock, byCreatedAsc } from './helpers'
 import { formatFieldValue } from './trackers'
 
 export const SECTIONS = [
@@ -41,7 +41,7 @@ function entryLabeler(tracker) {
 // The individual entries of each day, oldest first, for the Today view of the trends chart
 function entriesByDay(entries, valueOf, labelOf) {
   const byDay = new Map()
-  ;[...entries].sort((a, b) => a.id - b.id).forEach((entry) => {
+  ;[...entries].sort(byCreatedAsc).forEach((entry) => {
     const value = valueOf(entry)
     if (value === undefined) return
     const list = byDay.get(entry.date) ?? []
@@ -53,7 +53,7 @@ function entriesByDay(entries, valueOf, labelOf) {
 
 function dailyValues(entries, valueOf, how) {
   const byDay = new Map()
-  ;[...entries].sort((a, b) => a.id - b.id).forEach((entry) => {
+  ;[...entries].sort(byCreatedAsc).forEach((entry) => {
     const value = valueOf(entry)
     if (value !== undefined) byDay.set(entry.date, [...(byDay.get(entry.date) ?? []), value])
   })

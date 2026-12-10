@@ -216,7 +216,8 @@ function FileManager() {
 {`{
   "trackers": [
     {
-      "id": 1234567890,
+      "id": "9f1c2e7a-4b3d-4c55-8a10-2d6b7e9f0a11",
+      "createdAt": "2024-01-15T12:00:00.000Z",
       "name": "Water",
       "oncePerDay": false,
       "fields": [
@@ -235,20 +236,22 @@ function FileManager() {
   ],
   "entries": [
     {
-      "id": 1234567891,
-      "trackerId": 1234567890,
+      "id": "3b8d5c1e-72aa-4f0e-9d44-6a1e0c2b8f77",
+      "createdAt": "2024-01-16T12:00:00.000Z",
+      "trackerId": "9f1c2e7a-4b3d-4c55-8a10-2d6b7e9f0a11",
       "date": "1/16/2024",
       "values": { "1": 3, "2": 1, "3": 2 },
       "note": "Optional note"
     }
   ],
   "goals": [
-    { "id": 1, "tracker": 1234567890, "variable": "1234567890.1", "comparator": "atLeast", "target": 6 }
+    { "id": "c47e90b2-1d3f-4a68-b5e7-0f9a2d6c3e18", "tracker": "9f1c2e7a-4b3d-4c55-8a10-2d6b7e9f0a11", "variable": "9f1c2e7a-4b3d-4c55-8a10-2d6b7e9f0a11.1", "comparator": "atLeast", "target": 6 }
   ]
 }`}
           </pre>
           <p className="text-xs text-gray-600 mt-2">
-            Entry <code>values</code> are keyed by field <code>id</code>. Dropdown values store the option{' '}
+            Trackers, entries and goals have UUID <code>id</code>s (older numeric ids are converted when you import) and a{' '}
+            <code>createdAt</code> time. Entry <code>values</code> are keyed by field <code>id</code>. Dropdown values store the option{' '}
             <code>id</code>. For a <code>scale</code> field each option <code>id</code> is a number on the scale
             (such as 1 to 5), its <code>label</code> is that number&apos;s name, and entries store the number.
             Field types: number, text, date, time, dropdown, scale, checkbox, duration. A{' '}

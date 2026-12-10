@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { FIELD_TYPES, DEFAULT_GRAPH } from '../utils/trackers'
 import { SECTIONS, analyticsOf, fieldDaily } from '../utils/variables'
+import { newId } from '../utils/ids'
 import { MOOD_LABELS, SLEEP_QUALITY_LABELS, AGREEMENT_LABELS, SATISFACTION_LABELS, FREQUENCY_LABELS, DIFFICULTY_LABELS } from '../utils/labels'
 
 const RESERVED_NAMES = ['dashboard', 'history', 'data management']
@@ -93,7 +94,8 @@ function TrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
 
     const saved = {
       ...tracker, // keeps what this screen doesn't edit, like which starter tracker it was
-      id: tracker?.id ?? Date.now(),
+      id: tracker?.id ?? newId(),
+      createdAt: tracker?.createdAt ?? new Date().toISOString(),
       name: name.trim(),
       dateLabel: dateLabel.trim() || undefined,
       oncePerDay,

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { newId } from '../../utils/ids'
 import { useHealthData } from '../../context/HealthDataContext'
 import { formatDate, getLastNDays } from '../../utils/helpers'
 import { getStreaks } from '../../utils/stats'
@@ -115,7 +116,7 @@ function GoalsSection({ trackerKey, pageVars, entries }) {
 
   const handleAdd = () => {
     if (!isValidTarget(target, pickedVariable)) return
-    addEntry('goals', { id: Date.now(), tracker: trackerKey, variable: variableKey, comparator, target: Number(target) })
+    addEntry('goals', { id: newId(), createdAt: new Date().toISOString(), tracker: trackerKey, variable: variableKey, comparator, target: Number(target) })
     setTarget('')
   }
 

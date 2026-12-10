@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import EntryRow from './EntryRow'
 import { describeEntry } from '../utils/trackers'
+import { byCreatedDesc } from '../utils/helpers'
 
 function HistoryView() {
   const { data } = useHealthData()
@@ -16,7 +17,7 @@ function HistoryView() {
   const entries = data.entries.filter((entry) => entry.trackerId === tracker.id)
 
   const groupedByDate = {}
-  ;[...entries].sort((a, b) => b.id - a.id).forEach(entry => {
+  ;[...entries].sort(byCreatedDesc).forEach(entry => {
     if (!groupedByDate[entry.date]) {
       groupedByDate[entry.date] = []
     }
