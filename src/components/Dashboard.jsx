@@ -17,7 +17,7 @@ function SummaryCard({ title, value, detail, color, pinned }) {
   return (
     <div className="bg-white rounded-lg shadow-lg p-4 border-t-4" style={{ borderTopColor: color }}>
       <p className="text-sm text-gray-500">{pinned && <span title="Pinned" aria-label="Pinned">📌 </span>}{title}</p>
-      <p className="text-2xl font-semibold text-indigo-700 mt-1">{value}</p>
+      <p className="font-display text-2xl font-semibold text-indigo-700 mt-1">{value}</p>
       <p className="text-xs text-gray-500 mt-1">{detail}</p>
     </div>
   )

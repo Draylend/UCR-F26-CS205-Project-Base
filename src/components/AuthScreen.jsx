@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
+import Logo from './Logo'
 
 const inputClass = 'mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent'
 export const MIN_PASSWORD = 8
@@ -81,7 +82,8 @@ function AuthScreen() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">
-        <h1 className="text-3xl font-bold text-gray-800 text-center mb-1">Health Tracker</h1>
+        <h1 className="sr-only">Health Tracker</h1>
+        <Logo variant="login" className="mx-auto mb-3 h-28 sm:h-32" />
         <p className="text-gray-600 text-center mb-6">Track your mood, sleep, exercise, nutrition, and more</p>
 
         <form onSubmit={handleSubmit} noValidate className="bg-white rounded-lg shadow-lg p-6 space-y-4">

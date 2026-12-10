@@ -16,6 +16,7 @@ import { CelebrationLayer } from './components/Celebration'
 import { SyncStatus, MigrationBanner } from './components/SyncStatus'
 import TabBar from './components/TabBar'
 import Tour from './components/Tour'
+import Logo from './components/Logo'
 
 // Every tracker gets a tab between these two groups, followed by the "+" button
 const TABS_BEFORE = [{ id: 'dashboard', label: 'Dashboard' }]
@@ -66,16 +67,14 @@ function AppContent() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       <div className="container mx-auto px-4 py-3 sm:py-8 max-w-7xl">
-        <header className="mb-2 sm:mb-8 flex flex-wrap items-center sm:items-start justify-between gap-x-4 gap-y-1">
-          <div>
-            <h1 className="text-xl sm:text-4xl font-bold text-gray-800 sm:mb-2">
-              MyTracker
-            </h1>
+        <header className="mb-3 sm:mb-8 flex flex-wrap items-center sm:items-start justify-between gap-x-4 gap-y-2">
+          <div className="flex min-w-0 flex-col gap-3">
+            <Logo variant="dashboard" className="h-12 sm:h-20" />
             <p className="hidden sm:block text-gray-600">
-              Keep track of anything you care about
+              Tracking everything you care about in one place
             </p>
           </div>
-          <div className="sm:w-auto flex items-center gap-2 sm:gap-3 text-sm text-gray-600">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3 text-sm text-gray-600">
             <SyncStatus />
             <button
               onClick={() => setShowAccount(true)}

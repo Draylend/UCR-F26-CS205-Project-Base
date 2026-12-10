@@ -11,6 +11,11 @@ export default {
   ],
   theme: {
     extend: {
+      // Bpmf Huninn for ordinary text, Outfit for titles and buttons (loaded in index.html)
+      fontFamily: {
+        sans: ['"Bpmf Huninn"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['Outfit', '"Bpmf Huninn"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      },
       // These read CSS variables (see index.css and utils/theme.js) so the interface colors can change at run time
       colors: {
         indigo: scale('primary'),
