@@ -38,7 +38,7 @@ function AnalyticsPanel({ tracker }) {
   const active = sections.some((section) => section.id === selected) ? selected : sections[0].id
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6">
+    <div className="bg-white rounded-lg shadow-lg p-6" data-tour="analytics">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 className="text-2xl font-semibold text-gray-800">Analytics</h2>
         <div className="flex flex-wrap gap-2">

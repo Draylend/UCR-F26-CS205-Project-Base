@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { HealthDataProvider, useHealthData } from './context/HealthDataContext'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import AuthScreen from './components/AuthScreen'
@@ -15,6 +15,7 @@ import { DashboardProvider } from './context/DashboardContext'
 import { CelebrationLayer } from './components/Celebration'
 import { SyncStatus, MigrationBanner } from './components/SyncStatus'
 import TabBar from './components/TabBar'
+import Tour from './components/Tour'
 
 // Every tracker gets a tab between these two groups, followed by the "+" button
 const TABS_BEFORE = [{ id: 'dashboard', label: 'Dashboard' }]
@@ -26,13 +27,30 @@ const TABS_AFTER = [
 
 function AppContent() {
   const { data: { trackers }, sync, forgetLocalCopy } = useHealthData()
-  const { user, signOut } = useAuth()
+  const { user, signOut, saveMetadata } = useAuth()
   const [activeTab, setActiveTab] = useState('dashboard')
   const [showAccount, setShowAccount] = useState(false)
+  // The welcome tour shows once per account (remembered in the account, with a copy on this device)
+  const tourKey = `healthTour:${user.id}`
+  const [tourOpen, setTourOpen] = useState(() => {
+    if (user?.user_metadata?.onboarded) return false
+    try { return !localStorage.getItem(tourKey) } catch { return true }
+  })
+  const closeTour = useCallback(() => {
+    setTourOpen(false)
+    try { localStorage.setItem(tourKey, '1') } catch { /* remembered in the account instead */ }
+    if (!user?.user_metadata?.onboarded) saveMetadata('onboarded', true)
+  }, [tourKey, user, saveMetadata])
   const displayName = user?.user_metadata?.name || user?.email
 
   const trackerTabs = trackers.map((tracker) => ({ id: `tracker-${tracker.id}`, label: <TrackerName tracker={tracker} />, name: tracker.name, color: tracker.color }))
   const activeTracker = trackers.find((tracker) => `tracker-${tracker.id}` === activeTab)
+
+  // Lets the tour show the page each step talks about
+  const showForTour = (where) => {
+    setShowAccount(false)
+    if (where === 'tracker') { if (trackers[0]) setActiveTab(`tracker-${trackers[0].id}`) } else setActiveTab(where)
+  }
 
   // Changes that never reached the cloud stay in this browser, so ask before leaving them behind
   const logOut = () => {
@@ -47,38 +65,40 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      <div className="container mx-auto px-4 py-8 max-w-7xl">
-        <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
+      <div className="container mx-auto px-4 py-3 sm:py-8 max-w-7xl">
+        <header className="mb-2 sm:mb-8 flex flex-wrap items-center sm:items-start justify-between gap-x-4 gap-y-1">
           <div>
-            <h1 className="text-4xl font-bold text-gray-800 mb-2">
-              Health Tracker
+            <h1 className="text-xl sm:text-4xl font-bold text-gray-800 sm:mb-2">
+              MyTracker
             </h1>
-            <p className="text-gray-600">
-              Track your mood, sleep, exercise, nutrition, and anything else you care about
+            <p className="hidden sm:block text-gray-600">
+              Keep track of anything you care about
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600">
+          <div className="sm:w-auto flex items-center gap-2 sm:gap-3 text-sm text-gray-600">
             <SyncStatus />
             <button
               onClick={() => setShowAccount(true)}
               data-testid="account-link"
               title="Account settings"
-              className="truncate max-w-[14rem] font-medium text-gray-700 hover:text-indigo-600 hover:underline"
+              aria-label={`Account settings for ${displayName}`}
+              className="tap-exempt flex items-center justify-center w-9 h-9 sm:w-auto sm:h-auto rounded-full sm:rounded-none bg-indigo-600 text-white sm:bg-transparent sm:text-gray-700 font-semibold sm:font-medium sm:truncate sm:max-w-[14rem] sm:px-2 hover:bg-indigo-700 sm:hover:bg-transparent sm:hover:text-indigo-600 sm:hover:underline"
             >
-              {displayName}
+              <span className="sm:hidden" aria-hidden="true">{String(displayName ?? '?').trim().charAt(0).toUpperCase()}</span>
+              <span className="hidden sm:inline">{displayName}</span>
             </button>
             <button
               onClick={logOut}
-              className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
+              className="hidden sm:inline-block px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
             >
               Log out
             </button>
           </div>
         </header>
 
-        {showAccount ? <AccountPage onBack={() => setShowAccount(false)} /> : (
+        {showAccount ? <AccountPage onLogOut={logOut} onBack={() => setShowAccount(false)} onTour={() => { setShowAccount(false); setActiveTab('dashboard'); setTourOpen(true) }} /> : (
         <>
-        <div className="mb-6 border-b border-gray-200 relative">
+        <div className="mb-4 sm:mb-6 border-b border-gray-200 relative max-sm:sticky max-sm:top-0 max-sm:z-20 max-sm:-mx-4 max-sm:px-4 app-bar">
           <TabBar
             before={TABS_BEFORE}
             trackers={trackerTabs}
@@ -121,6 +141,7 @@ function AppContent() {
         </>
         )}
       </div>
+      {tourOpen && <Tour name={user?.user_metadata?.name} go={showForTour} onClose={closeTour} />}
     </div>
   )
 }

@@ -217,7 +217,7 @@ function TrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
                   role="option"
                   aria-selected={icon === emoji}
                   onClick={() => { setIcon(emoji); setShowEmojis(false) }}
-                  className={`h-9 w-9 text-xl rounded hover:bg-gray-100 ${icon === emoji ? 'bg-indigo-50 ring-2 ring-indigo-300' : ''}`}
+                  className={`tap-exempt h-9 w-9 text-xl rounded hover:bg-gray-100 ${icon === emoji ? 'bg-indigo-50 ring-2 ring-indigo-300' : ''}`}
                 >
                   {emoji}
                 </button>
@@ -235,7 +235,7 @@ function TrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
                 aria-label={`Color ${swatch}`}
                 aria-pressed={color.toLowerCase() === swatch}
                 onClick={() => setColor(swatch)}
-                className={`h-7 w-7 rounded-full border-2 ${color.toLowerCase() === swatch ? 'border-gray-800 ring-2 ring-offset-1 ring-gray-400' : 'border-white shadow'}`}
+                className={`tap-exempt h-9 w-9 sm:h-7 sm:w-7 rounded-full border-2 ${color.toLowerCase() === swatch ? 'border-gray-800 ring-2 ring-offset-1 ring-gray-400' : 'border-white shadow'}`}
                 style={{ backgroundColor: swatch }}
               />
             ))}

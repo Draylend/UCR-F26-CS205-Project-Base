@@ -26,7 +26,8 @@ export function SyncStatus() {
   return (
     <div className="flex items-center gap-2" data-testid="sync-status" data-status={sync.status} title={sync.message || undefined}>
       <span className={`inline-block w-2 h-2 rounded-full ${DOTS[sync.status]}`} aria-hidden="true" />
-      <span role="status">{LABELS[sync.status]}</span>
+      {/* On a phone the dot says enough while all is well; the words appear when something needs attention */}
+      <span role="status" className={['synced', 'saving', 'loading'].includes(sync.status) ? 'sr-only sm:not-sr-only' : ''}>{LABELS[sync.status]}</span>
       {action && (
         <button onClick={retrySync} data-testid="sync-retry" className="underline text-indigo-600 hover:text-indigo-800">
           {action}

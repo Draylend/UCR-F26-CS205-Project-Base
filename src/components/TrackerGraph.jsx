@@ -31,7 +31,8 @@ function TrackerGraph({ tracker }) {
         </div>
       </div>
       <p className="text-sm text-gray-500 mb-4">{what}</p>
-      <ResponsiveContainer width="100%" height={300}>
+      <div className="h-56 sm:h-72">
+      <ResponsiveContainer width="100%" height="100%">
         <BarChart data={points}>
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis dataKey="label" interval={period === 'daily' && days === 30 ? 'equidistantPreserveStart' : 0} />
@@ -40,6 +41,7 @@ function TrackerGraph({ tracker }) {
           <Bar dataKey="value" fill={trackerColor(tracker)} name={what} />
         </BarChart>
       </ResponsiveContainer>
+      </div>
     </div>
   )
 }

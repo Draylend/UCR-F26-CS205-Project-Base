@@ -157,7 +157,7 @@ function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3" data-tour="dash-controls">
         <div role="radiogroup" aria-label="Dashboard view" className="inline-flex rounded-lg border border-gray-300 overflow-hidden bg-white">
           {[['favorites', 'Favorites'], ['all', 'All trackers']].map(([id, label]) => (
             <button
@@ -172,6 +172,7 @@ function Dashboard() {
           ))}
         </div>
         <button
+          data-tour="customize"
           onClick={() => setCustomizing(!customizing)}
           aria-expanded={customizing}
           className="px-4 py-2 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"

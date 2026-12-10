@@ -82,6 +82,7 @@ function TabBar({ before, trackers, after, active, onSelect }) {
   const tab = (t, extra = '') => (
     <button
       key={t.id}
+      data-tour-tab={t.id}
       onClick={() => onSelect(t.id)}
       style={t.color && active === t.id ? { borderColor: t.color } : undefined}
       className={`${tabClass(active === t.id)} ${extra}`}
@@ -92,13 +93,14 @@ function TabBar({ before, trackers, after, active, onSelect }) {
 
   return (
     <>
-      <nav ref={box} className="flex" style={{ columnGap: gap }}>
+      <nav ref={box} data-tour="tabs" className="flex" style={{ columnGap: gap }}>
         {before.map((t) => tab(t))}
         {layout.visible.map((i) => tab(trackers[i]))}
         {hasMore && (
           <div data-more className="shrink-0">
             <button
               ref={moreButton}
+              data-tour="more"
               onClick={toggleMenu}
               aria-haspopup="menu"
               aria-expanded={open}
@@ -141,10 +143,11 @@ function TabBar({ before, trackers, after, active, onSelect }) {
           </div>
         )}
         <button
+          data-tour="add"
           onClick={() => onSelect('new-tracker')}
           aria-label="Add tracker"
           title="Add tracker"
-          className={`self-center shrink-0 w-8 h-8 rounded-full border text-xl leading-none flex items-center justify-center pb-[3px] transition-colors ${
+          className={`tap-exempt self-center shrink-0 w-8 h-8 rounded-full border text-xl leading-none flex items-center justify-center pb-[3px] transition-colors ${
             active === 'new-tracker'
               ? 'bg-indigo-600 border-indigo-600 text-white'
               : 'border-indigo-300 text-indigo-600 hover:bg-indigo-50'

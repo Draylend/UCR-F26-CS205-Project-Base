@@ -230,7 +230,7 @@ function EmailSection() {
 }
 
 // A page of its own, opened by clicking your name
-function AccountPage({ onBack }) {
+function AccountPage({ onBack, onTour, onLogOut }) {
   return (
     <div className="max-w-2xl mx-auto space-y-6" data-testid="account-page">
       <div className="flex items-center justify-between gap-3">
@@ -242,6 +242,11 @@ function AccountPage({ onBack }) {
       <UnitsSection />
       <PasswordSection />
       <EmailSection />
+      <Section title="Help">
+        <p className="mt-1 text-sm text-gray-600">A short walkthrough of trackers, the dashboard, analytics and your data.</p>
+        <button onClick={onTour} className={`mt-3 ${buttonClass(false)}`}>Show the tutorial</button>
+      </Section>
+      <button onClick={onLogOut} className="sm:hidden w-full px-4 py-3 rounded-lg border border-gray-300 text-gray-700 font-medium bg-white hover:bg-gray-50">Log out</button>
     </div>
   )
 }
