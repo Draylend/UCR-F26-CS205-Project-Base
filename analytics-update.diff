@@ -1,0 +1,484 @@
+--- a/src/App.jsx	2026-12-09 21:30:17.582498525 -0800
++++ b/src/App.jsx	2026-12-09 21:28:34.640168385 -0800
+@@ -7,13 +7,7 @@
+ import NutritionTracker from './modules/NutritionTracker'
+ import CustomTracker from './modules/CustomTracker'
+ import Dashboard from './components/Dashboard'
+-import DailyGraph from './components/DailyGraph'
+-import WeeklyGraph from './components/WeeklyGraph'
+ import AnalyticsPanel from './components/analytics/AnalyticsPanel'
+-import SleepWeeklyGraph from './components/SleepWeeklyGraph'
+-import ExerciseWeeklyGraph from './components/ExerciseWeeklyGraph'
+-import NutritionWeeklyGraph from './components/NutritionWeeklyGraph'
+-import WeightGraph from './components/WeightGraph'
+ import CustomTrackerEditor from './components/CustomTrackerEditor'
+ import HistoryView from './components/HistoryView'
+ import FileManager from './components/FileManager'
+@@ -89,10 +83,8 @@
+ 
+         {activeTab === 'mood' && (
+           <div className="space-y-6">
+-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
++            <div className="lg:max-w-3xl">
+               <MoodTracker />
+-              <DailyGraph />
+-              <WeeklyGraph />
+             </div>
+             <AnalyticsPanel trackerKey="mood" />
+           </div>
+@@ -100,9 +92,8 @@
+ 
+         {activeTab === 'sleep' && (
+           <div className="space-y-6">
+-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
++            <div className="lg:max-w-3xl">
+               <SleepTracker />
+-              <SleepWeeklyGraph />
+             </div>
+             <AnalyticsPanel trackerKey="sleep" />
+           </div>
+@@ -112,9 +103,7 @@
+           <div className="space-y-6">
+             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+               <ExerciseTracker />
+-              <ExerciseWeeklyGraph />
+               <WeightTracker />
+-              <WeightGraph />
+             </div>
+             <AnalyticsPanel trackerKey="exercise" />
+           </div>
+@@ -122,9 +111,8 @@
+ 
+         {activeTab === 'nutrition' && (
+           <div className="space-y-6">
+-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
++            <div className="lg:max-w-3xl">
+               <NutritionTracker />
+-              <NutritionWeeklyGraph />
+             </div>
+             <AnalyticsPanel trackerKey="nutrition" />
+           </div>
+--- a/src/components/CustomTrackerEditor.jsx	2026-12-09 21:30:17.582696591 -0800
++++ b/src/components/CustomTrackerEditor.jsx	2026-12-09 21:28:39.008011297 -0800
+@@ -23,7 +23,8 @@
+   const entries = tracker ? data.customEntries.filter(entry => entry.trackerId === tracker.id) : []
+   const [name, setName] = useState(tracker?.name ?? '')
+   const [fields, setFields] = useState(tracker?.fields ?? [blankField([])])
+-  const [graph, setGraph] = useState(tracker?.graph ?? { source: 'count', agg: 'sum', days: 7 })
++  // The Analytics panel draws the tracker's charts now. This summary setting is only kept for the dashboard's tracker graphs.
++  const graph = tracker?.graph ?? { source: 'count', agg: 'sum', days: 7 }
+   const [analytics, setAnalytics] = useState(analyticsOf(tracker ?? {}))
+ 
+   // How many saved entries rely on a field / dropdown option (these are locked against deletion)
+@@ -33,7 +34,6 @@
+ 
+   const plottable = fields.filter(field => ['number', 'scale', 'checkbox'].includes(field.type))
+   const source = plottable.some(field => field.id === graph.source) ? graph.source : 'count'
+-  const sourceType = plottable.find(field => field.id === source)?.type
+ 
+   const updateField = (id, changes) => setFields(fs => fs.map(field => (field.id === id ? { ...field, ...changes } : field)))
+ 
+@@ -280,45 +280,6 @@
+         + Add field
+       </button>
+ 
+-      <h3 className="text-lg font-semibold text-gray-800 mb-2">Graph</h3>
+-      <div className="flex flex-col sm:flex-row gap-3 mb-6">
+-        <label className="text-sm text-gray-600 sm:flex-1">
+-          Time range
+-          <select value={graph.days} onChange={(e) => setGraph({ ...graph, days: Number(e.target.value) })} className={inputClass}>
+-            <option value={7}>Last 7 days</option>
+-            <option value={30}>Last 30 days</option>
+-          </select>
+-        </label>
+-        <label className="text-sm text-gray-600 sm:flex-[2]">
+-          Plot
+-          <select
+-            value={source}
+-            onChange={(e) => {
+-              const picked = plottable.find(field => field.id === Number(e.target.value))
+-              // Averaging suits ratings; adding them up doesn't
+-              setGraph({ ...graph, source: picked ? picked.id : 'count', agg: picked?.type === 'scale' ? 'avg' : graph.agg })
+-            }}
+-            className={inputClass}
+-          >
+-            <option value="count">Entries per day</option>
+-            {plottable.map((field) => (
+-              <option key={field.id} value={field.id}>
+-                {(field.label || '(unnamed field)') + (field.type === 'checkbox' ? ' (times Yes)' : '')}
+-              </option>
+-            ))}
+-          </select>
+-        </label>
+-        {(sourceType === 'number' || sourceType === 'scale') && (
+-          <label className="text-sm text-gray-600 sm:flex-1">
+-            Each day show
+-            <select value={graph.agg} onChange={(e) => setGraph({ ...graph, agg: e.target.value })} className={inputClass}>
+-              <option value="sum">Total</option>
+-              <option value="avg">Average</option>
+-            </select>
+-          </label>
+-        )}
+-      </div>
+-
+       <h3 className="text-lg font-semibold text-gray-800 mb-1">Analytics</h3>
+       <p className="text-sm text-gray-600 mb-2">Choose which analytics appear on this tracker&apos;s page.</p>
+       <div className="space-y-2 mb-6">
+--- a/src/components/DailyGraph.jsx	2026-12-09 21:30:17.582961170 -0800
++++ b/src/components/DailyGraph.jsx	1969-12-31 16:00:00.000000000 -0800
+@@ -1,62 +0,0 @@
+-import { useMemo } from 'react'
+-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+-import { useHealthData } from '../context/HealthDataContext'
+-import { getTodayFormatted } from '../utils/helpers'
+-
+-function DailyGraph() {
+-  const { moodEntries } = useHealthData().data
+-
+-  const dailyData = useMemo(() => {
+-    const todayStr = getTodayFormatted()
+-
+-    const todayMoods = moodEntries
+-      .filter(entry => entry.date === todayStr)
+-      .map(entry => ({
+-        time: entry.time,
+-        mood: entry.mood,
+-      }))
+-
+-    if (todayMoods.length === 0) {
+-      return []
+-    }
+-
+-    const parseTime = (timeStr) => {
+-      const [time, period] = timeStr.split(' ')
+-      const [hours, minutes] = time.split(':')
+-      let hour = parseInt(hours, 10)
+-      if (period === 'PM' && hour !== 12) hour += 12
+-      if (period === 'AM' && hour === 12) hour = 0
+-      return hour * 60 + parseInt(minutes || 0, 10)
+-    }
+-
+-    return [...todayMoods].sort((a, b) => parseTime(a.time) - parseTime(b.time))
+-  }, [moodEntries])
+-
+-  const todayStr = getTodayFormatted()
+-  const hasTodayData = dailyData.length > 0
+-
+-  return (
+-    <div className="bg-white rounded-lg shadow-lg p-6">
+-      <h3 className="text-xl font-semibold text-gray-800 mb-2">Today&apos;s Mood</h3>
+-      <p className="text-sm text-gray-500 mb-4">{todayStr}</p>
+-      {!hasTodayData && (
+-        <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+-          <p className="text-sm text-yellow-700">
+-            No moods logged for today yet. Record how you feel to see it here.
+-          </p>
+-        </div>
+-      )}
+-      <ResponsiveContainer width="100%" height={300}>
+-        <LineChart data={dailyData}>
+-          <CartesianGrid strokeDasharray="3 3" />
+-          <XAxis dataKey="time" />
+-          <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} />
+-          <Tooltip />
+-          <Line type="monotone" dataKey="mood" stroke="#6366f1" strokeWidth={2} name="Mood (1–5)" />
+-        </LineChart>
+-      </ResponsiveContainer>
+-    </div>
+-  )
+-}
+-
+-export default DailyGraph
+--- a/src/components/FileManager.jsx	2026-12-09 21:30:17.582854098 -0800
++++ b/src/components/FileManager.jsx	2026-12-09 21:28:51.358873757 -0800
+@@ -304,8 +304,8 @@
+             Custom tracker values are keyed by field <code>id</code>, and dropdown values store the option{' '}
+             <code>id</code>. For a <code>scale</code> field each option <code>id</code> is a number on the scale
+             (such as 1 to 5), its <code>label</code> is that number&apos;s name, and entries store the number.
+-            Field types: number, text, date, time, dropdown, scale, checkbox. In{' '}
+-            <code>graph</code>, <code>source</code> is &quot;count&quot; or a field id, <code>agg</code> is
++            Field types: number, text, date, time, dropdown, scale, checkbox. The{' '}
++            <code>graph</code> (used by the dashboard): <code>source</code> is &quot;count&quot; or a field id, <code>agg</code> is
+             &quot;sum&quot; or &quot;avg&quot;, and <code>days</code> is 7 or 30. Optional <code>analytics</code> on a custom tracker turns the
+             Analytics sections on or off (missing means all on), and a number or scale field can set{' '}
+             <code>&quot;daily&quot;: &quot;sum&quot;</code> or <code>&quot;avg&quot;</code> for how several entries in one day are
+--- a/src/components/analytics/GoalsSection.jsx	2026-12-09 21:30:17.583314156 -0800
++++ b/src/components/analytics/GoalsSection.jsx	2026-12-09 21:28:22.057607580 -0800
+@@ -6,6 +6,8 @@
+ 
+ const COMPARATORS = { atLeast: 'at least', atMost: 'at most' }
+ const isNumber = (text) => text.trim() !== '' && Number.isFinite(Number(text))
++// Calories, hours, minutes and so on can't be negative; only a custom number field (a temperature, say) may be
++const isValidTarget = (text, variable) => isNumber(text) && (variable.allowNegative || Number(text) >= 0)
+ 
+ function GoalRow({ goal, variable, today }) {
+   const { updateEntry, deleteEntry } = useHealthData()
+@@ -39,11 +41,12 @@
+           <input
+             type="number"
+             step="any"
++            min={variable.allowNegative ? undefined : 0}
+             value={target}
+             aria-label="Goal target"
+             onChange={(e) => {
+               setTarget(e.target.value)
+-              if (isNumber(e.target.value)) updateEntry('goals', goal.id, { ...goal, target: Number(e.target.value) })
++              if (isValidTarget(e.target.value, variable)) updateEntry('goals', goal.id, { ...goal, target: Number(e.target.value) })
+             }}
+             className="w-24 border border-gray-300 rounded-lg px-2 py-1"
+           />
+@@ -103,6 +106,7 @@
+   const [target, setTarget] = useState('')
+   const today = formatDate(new Date())
+ 
++  const pickedVariable = pageVars.find((v) => v.key === variableKey) ?? pageVars[0]
+   const logged = new Set(entries.map((entry) => entry.date))
+   const logStreak = getStreaks(logged, today)
+   const loggedLast30 = getLastNDays(30).filter((day) => logged.has(day.dateStr)).length
+@@ -110,7 +114,7 @@
+   const goals = data.goals.filter((goal) => goal.tracker === trackerKey && pageVars.some((v) => v.key === goal.variable))
+ 
+   const handleAdd = () => {
+-    if (!isNumber(target)) return
++    if (!isValidTarget(target, pickedVariable)) return
+     addEntry('goals', { id: Date.now(), tracker: trackerKey, variable: variableKey, comparator, target: Number(target) })
+     setTarget('')
+   }
+@@ -149,13 +153,16 @@
+           </label>
+           <label className="text-sm text-gray-600">
+             Target
+-            <input type="number" step="any" value={target} onChange={(e) => setTarget(e.target.value)} className={`${inputClass} w-28`} />
++            <input type="number" step="any" min={pickedVariable.allowNegative ? undefined : 0} value={target} onChange={(e) => setTarget(e.target.value)} className={`${inputClass} w-28`} />
+           </label>
++          {isNumber(target) && !isValidTarget(target, pickedVariable) && (
++            <p className="text-sm text-amber-700 basis-full">A goal for {pickedVariable.label} can&apos;t be negative.</p>
++          )}
+           <button
+             onClick={handleAdd}
+-            disabled={!isNumber(target)}
++            disabled={!isValidTarget(target, pickedVariable)}
+             className={`py-1.5 px-4 rounded-lg font-medium transition-colors ${
+-              isNumber(target) ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-gray-200 text-gray-500 cursor-not-allowed'
++              isValidTarget(target, pickedVariable) ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-gray-200 text-gray-500 cursor-not-allowed'
+             }`}
+           >
+             Add goal
+--- a/src/components/analytics/TrendsSection.jsx	2026-12-09 21:30:17.583478498 -0800
++++ b/src/components/analytics/TrendsSection.jsx	2026-12-09 21:29:55.799429665 -0800
+@@ -1,15 +1,17 @@
+ import { useState } from 'react'
+-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
++import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+ import { formatDate, formatInputDate, getDaysBetween, getTodayInput } from '../../utils/helpers'
+ import { linearFit, mean } from '../../utils/stats'
+ import { VariableSelect, Stat, inputClass, formatValue, round } from './shared'
+ 
+-const MODES = ['month', 'year', 'custom']
+-const MODE_LABELS = { month: 'Monthly', year: 'Yearly', custom: 'Custom range' }
++const MODES = ['day', 'month', 'year', 'custom']
++const MODE_LABELS = { day: 'Today', month: 'Monthly', year: 'Yearly', custom: 'Custom range' }
++const startOfDay = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate())
+ 
+ function getRange(mode, anchor, custom) {
+   const year = anchor.getFullYear()
+   const month = anchor.getMonth()
++  if (mode === 'day') return { start: startOfDay(anchor), end: startOfDay(anchor) }
+   if (mode === 'month') return { start: new Date(year, month, 1), end: new Date(year, month + 1, 0) }
+   if (mode === 'year') return { start: new Date(year, 0, 1), end: new Date(year, 11, 31) }
+   return { start: new Date(formatInputDate(custom.start)), end: new Date(formatInputDate(custom.end)) }
+@@ -17,6 +19,7 @@
+ 
+ // The period right before this one, for the "vs previous" comparison
+ function getPreviousRange(mode, { start, end }) {
++  if (mode === 'day') { const before = new Date(start.getFullYear(), start.getMonth(), start.getDate() - 1); return { start: before, end: before } }
+   if (mode === 'month') return { start: new Date(start.getFullYear(), start.getMonth() - 1, 1), end: new Date(start.getFullYear(), start.getMonth(), 0) }
+   if (mode === 'year') return { start: new Date(start.getFullYear() - 1, 0, 1), end: new Date(start.getFullYear() - 1, 11, 31) }
+   const length = getDaysBetween(start, end).length
+@@ -64,6 +67,41 @@
+ 
+ const arrowButton = 'w-8 h-8 rounded-full border border-gray-300 text-gray-700 hover:bg-gray-100 disabled:text-gray-300 disabled:hover:bg-transparent disabled:cursor-not-allowed'
+ 
++// Today view: every entry logged on one day, next to that day's combined value
++function DayView({ variable, day }) {
++  const dateStr = formatDate(day)
++  const entries = variable.perEntry.get(dateStr) ?? []
++  const dayValue = variable.values.get(dateStr)
++  const before = new Date(day)
++  before.setDate(before.getDate() - 1)
++  const previous = variable.values.get(formatDate(before))
++  const change = dayValue !== undefined && previous !== undefined ? dayValue - previous : null
++
++  return (
++    <div>
++      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
++        <Stat label="Day's value" value={dayValue === undefined ? '—' : formatValue(variable, dayValue)} />
++        <Stat label="Entries" value={entries.length} />
++        <Stat label="Previous day" value={previous === undefined ? '—' : formatValue(variable, previous)} />
++        <Stat label="vs previous day" value={change === null ? '—' : `${change > 0 ? '+' : ''}${round(change)}`} />
++      </div>
++      {entries.length === 0 ? (
++        <p className="text-gray-500 text-center py-12">No {variable.label} entries on {dateStr}.</p>
++      ) : (
++        <ResponsiveContainer width="100%" height={280}>
++          <BarChart data={entries.map((entry) => ({ ...entry, value: round(entry.value) }))}>
++            <CartesianGrid strokeDasharray="3 3" />
++            <XAxis dataKey="label" />
++            <YAxis allowDecimals={!variable.scale} ticks={variable.scale ? Array.from({ length: variable.scale.max + 1 }, (_, i) => i) : undefined} domain={variable.scale ? [0, variable.scale.max] : variable.allowNegative ? ['auto', 'auto'] : [0, 'auto']} />
++            <Tooltip />
++            <Bar dataKey="value" name={variable.label} fill="#4f46e5" />
++          </BarChart>
++        </ResponsiveContainer>
++      )}
++    </div>
++  )
++}
++
+ function TrendsSection({ pageVars }) {
+   const [variableKey, setVariableKey] = useState(pageVars[0].key)
+   const [mode, setMode] = useState('month')
+@@ -80,12 +118,20 @@
+   const valid = days.length > 0
+   const today = new Date()
+ 
+-  const cycleMode = (step) => setMode(MODES[(MODES.indexOf(mode) + step + MODES.length) % MODES.length])
+-  const movePeriod = (step) => setAnchor(mode === 'month'
++  // Changing the view type starts again from the present, so Today really means today
++  const cycleMode = (step) => {
++    setMode(MODES[(MODES.indexOf(mode) + step + MODES.length) % MODES.length])
++    setAnchor(new Date())
++  }
++  const movePeriod = (step) => setAnchor(mode === 'day'
++    ? new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() + step)
++    : mode === 'month'
+     ? new Date(anchor.getFullYear(), anchor.getMonth() + step, 1)
+     : new Date(anchor.getFullYear() + step, 0, 1))
+ 
+-  const periodLabel = mode === 'month'
++  const periodLabel = mode === 'day'
++    ? (formatDate(anchor) === formatDate(today) ? 'Today' : anchor.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))
++    : mode === 'month'
+     ? anchor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+     : String(anchor.getFullYear())
+ 
+@@ -127,13 +173,15 @@
+             <div className="mt-1 flex items-center gap-1">
+               <button onClick={() => movePeriod(-1)} aria-label="Previous period" className={arrowButton}>‹</button>
+               <span className="min-w-[9rem] text-center font-medium text-gray-800" data-testid="period-label">{periodLabel}</span>
+-              <button onClick={() => movePeriod(1)} aria-label="Next period" disabled={range.end >= today} className={arrowButton}>›</button>
++              <button onClick={() => movePeriod(1)} aria-label="Next period" disabled={range.end >= startOfDay(today)} className={arrowButton}>›</button>
+             </div>
+           </div>
+         )}
+       </div>
+ 
+-      {!valid ? (
++      {mode === 'day' ? (
++        <DayView variable={variable} day={range.start} />
++      ) : !valid ? (
+         <p className="text-amber-700 text-sm">Choose a start and end date. The end can&apos;t be before the start.</p>
+       ) : (
+         <>
+--- a/src/modules/CustomTracker.jsx	2026-12-09 21:30:17.584099745 -0800
++++ b/src/modules/CustomTracker.jsx	2026-12-09 21:28:34.640529564 -0800
+@@ -5,7 +5,6 @@
+ import NoteInput from '../components/NoteInput'
+ import EntryRow from '../components/EntryRow'
+ import CustomTrackerEditor from '../components/CustomTrackerEditor'
+-import CustomTrackerGraph from '../components/CustomTrackerGraph'
+ import AnalyticsPanel from '../components/analytics/AnalyticsPanel'
+ 
+ const inputClass = 'mt-1 w-full border border-gray-300 rounded-lg px-2 py-1 focus:ring-2 focus:ring-indigo-500 focus:border-transparent'
+@@ -112,7 +111,7 @@
+ 
+   return (
+     <div className="space-y-6">
+-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
++    <div className="lg:max-w-3xl">
+       <div className="bg-white rounded-lg shadow-lg p-6">
+         <div className="flex justify-between items-start gap-3 mb-4">
+           <h2 className="text-2xl font-semibold text-gray-800">{tracker.name}</h2>
+@@ -178,7 +177,6 @@
+         </div>
+       </div>
+ 
+-      <CustomTrackerGraph tracker={tracker} />
+     </div>
+     <AnalyticsPanel trackerKey={`custom-${tracker.id}`} tracker={tracker} />
+     </div>
+--- a/src/utils/variables.js	2026-12-09 21:30:17.584722142 -0800
++++ b/src/utils/variables.js	2026-12-09 21:28:05.197403320 -0800
+@@ -15,13 +15,13 @@
+ // A variable is one number per day. "how" says how several entries on one day become that number.
+ // Weight lives on the Exercise page, so its tracker is 'exercise'.
+ const BUILT_IN = [
+-  { key: 'mood', tracker: 'mood', label: 'Mood', source: 'moodEntries', value: (e) => e.mood, how: 'avg', labels: MOOD_LABELS },
++  { key: 'mood', tracker: 'mood', label: 'Mood', source: 'moodEntries', value: (e) => e.mood, entryLabel: (e) => e.time, how: 'avg', labels: MOOD_LABELS },
+   { key: 'sleep.hours', tracker: 'sleep', label: 'Hours slept', unit: 'hrs', source: 'sleepEntries', value: (e) => e.hours, how: 'sum' },
+   { key: 'sleep.quality', tracker: 'sleep', label: 'Sleep quality', source: 'sleepEntries', value: (e) => e.quality, how: 'avg', labels: SLEEP_QUALITY_LABELS },
+-  { key: 'exercise.minutes', tracker: 'exercise', label: 'Workout minutes', unit: 'min', source: 'exerciseEntries', value: (e) => e.duration, how: 'sum' },
+-  { key: 'exercise.calories', tracker: 'exercise', label: 'Calories burned', unit: 'kcal', source: 'exerciseEntries', value: (e) => e.calories, how: 'sum' },
++  { key: 'exercise.minutes', tracker: 'exercise', label: 'Workout minutes', unit: 'min', source: 'exerciseEntries', value: (e) => e.duration, entryLabel: (e) => e.type, how: 'sum' },
++  { key: 'exercise.calories', tracker: 'exercise', label: 'Calories burned', unit: 'kcal', source: 'exerciseEntries', value: (e) => e.calories, entryLabel: (e) => e.type, how: 'sum' },
+   { key: 'weight', tracker: 'exercise', label: 'Weight', unit: 'lbs', source: 'weightEntries', value: (e) => e.weight, how: 'last' },
+-  { key: 'nutrition.calories', tracker: 'nutrition', label: 'Calories eaten', unit: 'kcal', source: 'nutritionEntries', value: (e) => e.calories, how: 'sum' },
++  { key: 'nutrition.calories', tracker: 'nutrition', label: 'Calories eaten', unit: 'kcal', source: 'nutritionEntries', value: (e) => e.calories, entryLabel: (e) => e.meal, how: 'sum' },
+ ]
+ 
+ const isNumeric = (field) => ['number', 'scale', 'checkbox'].includes(field.type)
+@@ -37,6 +37,19 @@
+   return { min: Math.min(...numbers), max: Math.max(...numbers), labels }
+ }
+ 
++// The individual entries of each day, oldest first, for the Today view of the trends chart
++function entriesByDay(entries, valueOf, labelOf) {
++  const byDay = new Map()
++  ;[...entries].sort((a, b) => a.id - b.id).forEach((entry) => {
++    const value = valueOf(entry)
++    if (value === undefined) return
++    const list = byDay.get(entry.date) ?? []
++    list.push({ value, label: labelOf?.(entry) || `Entry ${list.length + 1}` })
++    byDay.set(entry.date, list)
++  })
++  return byDay
++}
++
+ function dailyValues(entries, valueOf, how) {
+   const byDay = new Map()
+   entries.forEach((entry) => {
+@@ -53,12 +66,15 @@
+   const base = `custom-${tracker.id}`
+   const mine = entries.filter((entry) => entry.trackerId === tracker.id)
+ 
++  const fieldValue = (field) => (e) => (e.values[field.id] === undefined ? undefined : Number(e.values[field.id]))
+   const fieldVariables = tracker.fields.filter(isNumeric).map((field) => ({
+     key: `${base}.${field.id}`,
+     tracker: base,
+     group: tracker.name,
+     label: `${tracker.name}: ${field.label}`,
+-    values: dailyValues(mine, (e) => (e.values[field.id] === undefined ? undefined : Number(e.values[field.id])), fieldDaily(field)),
++    values: dailyValues(mine, fieldValue(field), fieldDaily(field)),
++    perEntry: entriesByDay(mine, fieldValue(field)),
++    allowNegative: field.type === 'number',
+     scale: field.type === 'scale' ? toScale(Object.fromEntries(field.options.map((option) => [option.id, option.label]))) : undefined,
+   }))
+ 
+@@ -68,15 +84,17 @@
+     group: tracker.name,
+     label: `${tracker.name}: Entries per day`,
+     values: dailyValues(mine, () => 1, 'sum'),
++    perEntry: entriesByDay(mine, () => 1),
+   }
+   return [...fieldVariables, count]
+ }
+ 
+ export function buildVariables(data) {
+-  const builtIn = BUILT_IN.map(({ source, value, how, labels, ...variable }) => ({
++  const builtIn = BUILT_IN.map(({ source, value, how, labels, entryLabel, ...variable }) => ({
+     ...variable,
+     group: GROUPS[variable.tracker],
+     values: dailyValues(data[source], value, how),
++    perEntry: entriesByDay(data[source], value, entryLabel),
+     scale: labels && toScale(labels),
+   }))
+   return [...builtIn, ...data.customTrackers.flatMap((tracker) => customVariables(tracker, data.customEntries))]

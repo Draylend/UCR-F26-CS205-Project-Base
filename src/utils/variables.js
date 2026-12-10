@@ -15,13 +15,13 @@ const PAGE_SOURCES = { mood: ['moodEntries'], sleep: ['sleepEntries'], exercise:
 // A variable is one number per day. "how" says how several entries on one day become that number.
 // Weight lives on the Exercise page, so its tracker is 'exercise'.
 const BUILT_IN = [
-  { key: 'mood', tracker: 'mood', label: 'Mood', source: 'moodEntries', value: (e) => e.mood, how: 'avg', labels: MOOD_LABELS },
+  { key: 'mood', tracker: 'mood', label: 'Mood', source: 'moodEntries', value: (e) => e.mood, entryLabel: (e) => e.time, how: 'avg', labels: MOOD_LABELS },
   { key: 'sleep.hours', tracker: 'sleep', label: 'Hours slept', unit: 'hrs', source: 'sleepEntries', value: (e) => e.hours, how: 'sum' },
   { key: 'sleep.quality', tracker: 'sleep', label: 'Sleep quality', source: 'sleepEntries', value: (e) => e.quality, how: 'avg', labels: SLEEP_QUALITY_LABELS },
-  { key: 'exercise.minutes', tracker: 'exercise', label: 'Workout minutes', unit: 'min', source: 'exerciseEntries', value: (e) => e.duration, how: 'sum' },
-  { key: 'exercise.calories', tracker: 'exercise', label: 'Calories burned', unit: 'kcal', source: 'exerciseEntries', value: (e) => e.calories, how: 'sum' },
+  { key: 'exercise.minutes', tracker: 'exercise', label: 'Workout minutes', unit: 'min', source: 'exerciseEntries', value: (e) => e.duration, entryLabel: (e) => e.type, how: 'sum' },
+  { key: 'exercise.calories', tracker: 'exercise', label: 'Calories burned', unit: 'kcal', source: 'exerciseEntries', value: (e) => e.calories, entryLabel: (e) => e.type, how: 'sum' },
   { key: 'weight', tracker: 'exercise', label: 'Weight', unit: 'lbs', source: 'weightEntries', value: (e) => e.weight, how: 'last' },
-  { key: 'nutrition.calories', tracker: 'nutrition', label: 'Calories eaten', unit: 'kcal', source: 'nutritionEntries', value: (e) => e.calories, how: 'sum' },
+  { key: 'nutrition.calories', tracker: 'nutrition', label: 'Calories eaten', unit: 'kcal', source: 'nutritionEntries', value: (e) => e.calories, entryLabel: (e) => e.meal, how: 'sum' },
 ]
 
 const isNumeric = (field) => ['number', 'scale', 'checkbox'].includes(field.type)
@@ -35,6 +35,19 @@ export const analyticsOf = (tracker) => ({ trends: true, correlation: true, goal
 const toScale = (labels) => {
   const numbers = Object.keys(labels).map(Number)
   return { min: Math.min(...numbers), max: Math.max(...numbers), labels }
+}
+
+// The individual entries of each day, oldest first, for the Today view of the trends chart
+function entriesByDay(entries, valueOf, labelOf) {
+  const byDay = new Map()
+  ;[...entries].sort((a, b) => a.id - b.id).forEach((entry) => {
+    const value = valueOf(entry)
+    if (value === undefined) return
+    const list = byDay.get(entry.date) ?? []
+    list.push({ value, label: labelOf?.(entry) || `Entry ${list.length + 1}` })
+    byDay.set(entry.date, list)
+  })
+  return byDay
 }
 
 function dailyValues(entries, valueOf, how) {
@@ -53,12 +66,15 @@ export function customVariables(tracker, entries) {
   const base = `custom-${tracker.id}`
   const mine = entries.filter((entry) => entry.trackerId === tracker.id)
 
+  const fieldValue = (field) => (e) => (e.values[field.id] === undefined ? undefined : Number(e.values[field.id]))
   const fieldVariables = tracker.fields.filter(isNumeric).map((field) => ({
     key: `${base}.${field.id}`,
     tracker: base,
     group: tracker.name,
     label: `${tracker.name}: ${field.label}`,
-    values: dailyValues(mine, (e) => (e.values[field.id] === undefined ? undefined : Number(e.values[field.id])), fieldDaily(field)),
+    values: dailyValues(mine, fieldValue(field), fieldDaily(field)),
+    perEntry: entriesByDay(mine, fieldValue(field)),
+    allowNegative: field.type === 'number',
     scale: field.type === 'scale' ? toScale(Object.fromEntries(field.options.map((option) => [option.id, option.label]))) : undefined,
   }))
 
@@ -68,15 +84,17 @@ export function customVariables(tracker, entries) {
     group: tracker.name,
     label: `${tracker.name}: Entries per day`,
     values: dailyValues(mine, () => 1, 'sum'),
+    perEntry: entriesByDay(mine, () => 1),
   }
   return [...fieldVariables, count]
 }
 
 export function buildVariables(data) {
-  const builtIn = BUILT_IN.map(({ source, value, how, labels, ...variable }) => ({
+  const builtIn = BUILT_IN.map(({ source, value, how, labels, entryLabel, ...variable }) => ({
     ...variable,
     group: GROUPS[variable.tracker],
     values: dailyValues(data[source], value, how),
+    perEntry: entriesByDay(data[source], value, entryLabel),
     scale: labels && toScale(labels),
   }))
   return [...builtIn, ...data.customTrackers.flatMap((tracker) => customVariables(tracker, data.customEntries))]

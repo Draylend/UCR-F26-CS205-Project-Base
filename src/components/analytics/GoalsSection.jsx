@@ -6,6 +6,8 @@ import { VariableSelect, Stat, inputClass, formatValue } from './shared'
 
 const COMPARATORS = { atLeast: 'at least', atMost: 'at most' }
 const isNumber = (text) => text.trim() !== '' && Number.isFinite(Number(text))
+// Calories, hours, minutes and so on can't be negative; only a custom number field (a temperature, say) may be
+const isValidTarget = (text, variable) => isNumber(text) && (variable.allowNegative || Number(text) >= 0)
 
 function GoalRow({ goal, variable, today }) {
   const { updateEntry, deleteEntry } = useHealthData()
@@ -39,11 +41,12 @@ function GoalRow({ goal, variable, today }) {
           <input
             type="number"
             step="any"
+            min={variable.allowNegative ? undefined : 0}
             value={target}
             aria-label="Goal target"
             onChange={(e) => {
               setTarget(e.target.value)
-              if (isNumber(e.target.value)) updateEntry('goals', goal.id, { ...goal, target: Number(e.target.value) })
+              if (isValidTarget(e.target.value, variable)) updateEntry('goals', goal.id, { ...goal, target: Number(e.target.value) })
             }}
             className="w-24 border border-gray-300 rounded-lg px-2 py-1"
           />
@@ -103,6 +106,7 @@ function GoalsSection({ trackerKey, pageVars, entries }) {
   const [target, setTarget] = useState('')
   const today = formatDate(new Date())
 
+  const pickedVariable = pageVars.find((v) => v.key === variableKey) ?? pageVars[0]
   const logged = new Set(entries.map((entry) => entry.date))
   const logStreak = getStreaks(logged, today)
   const loggedLast30 = getLastNDays(30).filter((day) => logged.has(day.dateStr)).length
@@ -110,7 +114,7 @@ function GoalsSection({ trackerKey, pageVars, entries }) {
   const goals = data.goals.filter((goal) => goal.tracker === trackerKey && pageVars.some((v) => v.key === goal.variable))
 
   const handleAdd = () => {
-    if (!isNumber(target)) return
+    if (!isValidTarget(target, pickedVariable)) return
     addEntry('goals', { id: Date.now(), tracker: trackerKey, variable: variableKey, comparator, target: Number(target) })
     setTarget('')
   }
@@ -149,13 +153,16 @@ function GoalsSection({ trackerKey, pageVars, entries }) {
           </label>
           <label className="text-sm text-gray-600">
             Target
-            <input type="number" step="any" value={target} onChange={(e) => setTarget(e.target.value)} className={`${inputClass} w-28`} />
+            <input type="number" step="any" min={pickedVariable.allowNegative ? undefined : 0} value={target} onChange={(e) => setTarget(e.target.value)} className={`${inputClass} w-28`} />
           </label>
+          {isNumber(target) && !isValidTarget(target, pickedVariable) && (
+            <p className="text-sm text-amber-700 basis-full">A goal for {pickedVariable.label} can&apos;t be negative.</p>
+          )}
           <button
             onClick={handleAdd}
-            disabled={!isNumber(target)}
+            disabled={!isValidTarget(target, pickedVariable)}
             className={`py-1.5 px-4 rounded-lg font-medium transition-colors ${
-              isNumber(target) ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-gray-200 text-gray-500 cursor-not-allowed'
+              isValidTarget(target, pickedVariable) ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-gray-200 text-gray-500 cursor-not-allowed'
             }`}
           >
             Add goal

@@ -1,15 +1,17 @@
 import { useState } from 'react'
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { formatDate, formatInputDate, getDaysBetween, getTodayInput } from '../../utils/helpers'
 import { linearFit, mean } from '../../utils/stats'
 import { VariableSelect, Stat, inputClass, formatValue, round } from './shared'
 
-const MODES = ['month', 'year', 'custom']
-const MODE_LABELS = { month: 'Monthly', year: 'Yearly', custom: 'Custom range' }
+const MODES = ['day', 'month', 'year', 'custom']
+const MODE_LABELS = { day: 'Today', month: 'Monthly', year: 'Yearly', custom: 'Custom range' }
+const startOfDay = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate())
 
 function getRange(mode, anchor, custom) {
   const year = anchor.getFullYear()
   const month = anchor.getMonth()
+  if (mode === 'day') return { start: startOfDay(anchor), end: startOfDay(anchor) }
   if (mode === 'month') return { start: new Date(year, month, 1), end: new Date(year, month + 1, 0) }
   if (mode === 'year') return { start: new Date(year, 0, 1), end: new Date(year, 11, 31) }
   return { start: new Date(formatInputDate(custom.start)), end: new Date(formatInputDate(custom.end)) }
@@ -17,6 +19,7 @@ function getRange(mode, anchor, custom) {
 
 // The period right before this one, for the "vs previous" comparison
 function getPreviousRange(mode, { start, end }) {
+  if (mode === 'day') { const before = new Date(start.getFullYear(), start.getMonth(), start.getDate() - 1); return { start: before, end: before } }
   if (mode === 'month') return { start: new Date(start.getFullYear(), start.getMonth() - 1, 1), end: new Date(start.getFullYear(), start.getMonth(), 0) }
   if (mode === 'year') return { start: new Date(start.getFullYear() - 1, 0, 1), end: new Date(start.getFullYear() - 1, 11, 31) }
   const length = getDaysBetween(start, end).length
@@ -64,6 +67,41 @@ function buildPoints(variable, { start, end }, bucket) {
 
 const arrowButton = 'w-8 h-8 rounded-full border border-gray-300 text-gray-700 hover:bg-gray-100 disabled:text-gray-300 disabled:hover:bg-transparent disabled:cursor-not-allowed'
 
+// Today view: every entry logged on one day, next to that day's combined value
+function DayView({ variable, day }) {
+  const dateStr = formatDate(day)
+  const entries = variable.perEntry.get(dateStr) ?? []
+  const dayValue = variable.values.get(dateStr)
+  const before = new Date(day)
+  before.setDate(before.getDate() - 1)
+  const previous = variable.values.get(formatDate(before))
+  const change = dayValue !== undefined && previous !== undefined ? dayValue - previous : null
+
+  return (
+    <div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+        <Stat label="Day's value" value={dayValue === undefined ? '—' : formatValue(variable, dayValue)} />
+        <Stat label="Entries" value={entries.length} />
+        <Stat label="Previous day" value={previous === undefined ? '—' : formatValue(variable, previous)} />
+        <Stat label="vs previous day" value={change === null ? '—' : `${change > 0 ? '+' : ''}${round(change)}`} />
+      </div>
+      {entries.length === 0 ? (
+        <p className="text-gray-500 text-center py-12">No {variable.label} entries on {dateStr}.</p>
+      ) : (
+        <ResponsiveContainer width="100%" height={280}>
+          <BarChart data={entries.map((entry) => ({ ...entry, value: round(entry.value) }))}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="label" />
+            <YAxis allowDecimals={!variable.scale} ticks={variable.scale ? Array.from({ length: variable.scale.max + 1 }, (_, i) => i) : undefined} domain={variable.scale ? [0, variable.scale.max] : variable.allowNegative ? ['auto', 'auto'] : [0, 'auto']} />
+            <Tooltip />
+            <Bar dataKey="value" name={variable.label} fill="#4f46e5" />
+          </BarChart>
+        </ResponsiveContainer>
+      )}
+    </div>
+  )
+}
+
 function TrendsSection({ pageVars }) {
   const [variableKey, setVariableKey] = useState(pageVars[0].key)
   const [mode, setMode] = useState('month')
@@ -80,12 +118,20 @@ function TrendsSection({ pageVars }) {
   const valid = days.length > 0
   const today = new Date()
 
-  const cycleMode = (step) => setMode(MODES[(MODES.indexOf(mode) + step + MODES.length) % MODES.length])
-  const movePeriod = (step) => setAnchor(mode === 'month'
+  // Changing the view type starts again from the present, so Today really means today
+  const cycleMode = (step) => {
+    setMode(MODES[(MODES.indexOf(mode) + step + MODES.length) % MODES.length])
+    setAnchor(new Date())
+  }
+  const movePeriod = (step) => setAnchor(mode === 'day'
+    ? new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() + step)
+    : mode === 'month'
     ? new Date(anchor.getFullYear(), anchor.getMonth() + step, 1)
     : new Date(anchor.getFullYear() + step, 0, 1))
 
-  const periodLabel = mode === 'month'
+  const periodLabel = mode === 'day'
+    ? (formatDate(anchor) === formatDate(today) ? 'Today' : anchor.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))
+    : mode === 'month'
     ? anchor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
     : String(anchor.getFullYear())
 
@@ -127,13 +173,15 @@ function TrendsSection({ pageVars }) {
             <div className="mt-1 flex items-center gap-1">
               <button onClick={() => movePeriod(-1)} aria-label="Previous period" className={arrowButton}>‹</button>
               <span className="min-w-[9rem] text-center font-medium text-gray-800" data-testid="period-label">{periodLabel}</span>
-              <button onClick={() => movePeriod(1)} aria-label="Next period" disabled={range.end >= today} className={arrowButton}>›</button>
+              <button onClick={() => movePeriod(1)} aria-label="Next period" disabled={range.end >= startOfDay(today)} className={arrowButton}>›</button>
             </div>
           </div>
         )}
       </div>
 
-      {!valid ? (
+      {mode === 'day' ? (
+        <DayView variable={variable} day={range.start} />
+      ) : !valid ? (
         <p className="text-amber-700 text-sm">Choose a start and end date. The end can&apos;t be before the start.</p>
       ) : (
         <>

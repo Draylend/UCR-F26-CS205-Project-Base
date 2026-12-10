@@ -23,7 +23,8 @@ function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
   const entries = tracker ? data.customEntries.filter(entry => entry.trackerId === tracker.id) : []
   const [name, setName] = useState(tracker?.name ?? '')
   const [fields, setFields] = useState(tracker?.fields ?? [blankField([])])
-  const [graph, setGraph] = useState(tracker?.graph ?? { source: 'count', agg: 'sum', days: 7 })
+  // The Analytics panel draws the tracker's charts now. This summary setting is only kept for the dashboard's tracker graphs.
+  const graph = tracker?.graph ?? { source: 'count', agg: 'sum', days: 7 }
   const [analytics, setAnalytics] = useState(analyticsOf(tracker ?? {}))
 
   // How many saved entries rely on a field / dropdown option (these are locked against deletion)
@@ -33,7 +34,6 @@ function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
 
   const plottable = fields.filter(field => ['number', 'scale', 'checkbox'].includes(field.type))
   const source = plottable.some(field => field.id === graph.source) ? graph.source : 'count'
-  const sourceType = plottable.find(field => field.id === source)?.type
 
   const updateField = (id, changes) => setFields(fs => fs.map(field => (field.id === id ? { ...field, ...changes } : field)))
 
@@ -279,45 +279,6 @@ function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
       >
         + Add field
       </button>
-
-      <h3 className="text-lg font-semibold text-gray-800 mb-2">Graph</h3>
-      <div className="flex flex-col sm:flex-row gap-3 mb-6">
-        <label className="text-sm text-gray-600 sm:flex-1">
-          Time range
-          <select value={graph.days} onChange={(e) => setGraph({ ...graph, days: Number(e.target.value) })} className={inputClass}>
-            <option value={7}>Last 7 days</option>
-            <option value={30}>Last 30 days</option>
-          </select>
-        </label>
-        <label className="text-sm text-gray-600 sm:flex-[2]">
-          Plot
-          <select
-            value={source}
-            onChange={(e) => {
-              const picked = plottable.find(field => field.id === Number(e.target.value))
-              // Averaging suits ratings; adding them up doesn't
-              setGraph({ ...graph, source: picked ? picked.id : 'count', agg: picked?.type === 'scale' ? 'avg' : graph.agg })
-            }}
-            className={inputClass}
-          >
-            <option value="count">Entries per day</option>
-            {plottable.map((field) => (
-              <option key={field.id} value={field.id}>
-                {(field.label || '(unnamed field)') + (field.type === 'checkbox' ? ' (times Yes)' : '')}
-              </option>
-            ))}
-          </select>
-        </label>
-        {(sourceType === 'number' || sourceType === 'scale') && (
-          <label className="text-sm text-gray-600 sm:flex-1">
-            Each day show
-            <select value={graph.agg} onChange={(e) => setGraph({ ...graph, agg: e.target.value })} className={inputClass}>
-              <option value="sum">Total</option>
-              <option value="avg">Average</option>
-            </select>
-          </label>
-        )}
-      </div>
 
       <h3 className="text-lg font-semibold text-gray-800 mb-1">Analytics</h3>
       <p className="text-sm text-gray-600 mb-2">Choose which analytics appear on this tracker&apos;s page.</p>

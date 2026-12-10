@@ -304,8 +304,8 @@ function FileManager() {
             Custom tracker values are keyed by field <code>id</code>, and dropdown values store the option{' '}
             <code>id</code>. For a <code>scale</code> field each option <code>id</code> is a number on the scale
             (such as 1 to 5), its <code>label</code> is that number&apos;s name, and entries store the number.
-            Field types: number, text, date, time, dropdown, scale, checkbox. In{' '}
-            <code>graph</code>, <code>source</code> is &quot;count&quot; or a field id, <code>agg</code> is
+            Field types: number, text, date, time, dropdown, scale, checkbox. The{' '}
+            <code>graph</code> (used by the dashboard): <code>source</code> is &quot;count&quot; or a field id, <code>agg</code> is
             &quot;sum&quot; or &quot;avg&quot;, and <code>days</code> is 7 or 30. Optional <code>analytics</code> on a custom tracker turns the
             Analytics sections on or off (missing means all on), and a number or scale field can set{' '}
             <code>&quot;daily&quot;: &quot;sum&quot;</code> or <code>&quot;avg&quot;</code> for how several entries in one day are
