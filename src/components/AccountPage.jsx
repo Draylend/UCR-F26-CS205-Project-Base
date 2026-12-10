@@ -58,6 +58,8 @@ function ProfileSection() {
 
 function AppearanceSection() {
   const { theme, setTheme, resetTheme } = useTheme()
+  const { user, saveMetadata } = useAuth()
+  const celebrate = user?.user_metadata?.celebrate !== false
   const label = { light: 'Light', dark: 'Dark', system: 'Match device' }
 
   return (
@@ -118,6 +120,10 @@ function AppearanceSection() {
       {contrastWithWhite(theme.primary) < 3 && (
         <p className="mt-3 text-sm text-amber-700">That primary color is very light, so white text on buttons may be hard to read. A darker shade works better.</p>
       )}
+      <label className="mt-4 flex items-center gap-2 text-sm text-gray-700">
+        <input type="checkbox" checked={celebrate} onChange={(e) => saveMetadata('celebrate', e.target.checked)} />
+        Celebrate reaching a goal with confetti
+      </label>
       <div className="mt-4"><button type="button" onClick={resetTheme} className="text-sm text-indigo-600 hover:underline">Reset to default</button></div>
     </Section>
   )

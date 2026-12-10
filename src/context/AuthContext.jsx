@@ -69,6 +69,12 @@ export function AuthProvider({ children }) {
     if (error) console.error('Could not save the theme to your account:', error.message)
   }
 
+  // Small per-account settings (dashboard layout, preferences) kept in the account's metadata
+  const saveMetadata = async (key, value) => {
+    const { error } = await supabase.auth.updateUser({ data: { [key]: value } })
+    if (error) console.error(`Could not save ${key} to your account:`, error.message)
+  }
+
   const saveUnits = async (units) => {
     const { error } = await supabase.auth.updateUser({ data: { units } })
     return { error: error ? friendly(error) : null }
@@ -107,6 +113,7 @@ export function AuthProvider({ children }) {
         updateProfile,
         saveTheme,
         saveUnits,
+        saveMetadata,
         changePassword,
         changeEmail,
       }}

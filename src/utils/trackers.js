@@ -1,5 +1,34 @@
 import { formatInputDate, formatClock, getLastNDays } from './helpers'
 
+export const PERIODS = [
+  { id: 'daily', label: 'Daily', title: (days) => `Last ${days} days`, unit: 'day' },
+  { id: 'weekly', label: 'Weekly', title: () => 'Last 8 weeks', unit: 'week' },
+  { id: 'monthly', label: 'Monthly', title: () => 'Last 12 months', unit: 'month' },
+  { id: 'yearly', label: 'Yearly', title: () => 'Last 5 years', unit: 'year' },
+]
+
+// The buckets a longer period is cut into, oldest first: weeks start on Sunday
+export function periodBuckets(period, today = new Date()) {
+  const day = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  const count = { weekly: 8, monthly: 12, yearly: 5 }[period]
+  return Array.from({ length: count }, (_, i) => {
+    const back = count - 1 - i
+    if (period === 'weekly') {
+      const start = new Date(day); start.setDate(day.getDate() - day.getDay() - back * 7)
+      const end = new Date(start); end.setDate(start.getDate() + 6)
+      return { start, end, label: `${start.getMonth() + 1}/${start.getDate()}` }
+    }
+    if (period === 'monthly') {
+      const start = new Date(day.getFullYear(), day.getMonth() - back, 1)
+      const end = new Date(start.getFullYear(), start.getMonth() + 1, 0)
+      const month = start.toLocaleDateString('en-US', { month: 'short' })
+      return { start, end, label: start.getFullYear() === day.getFullYear() ? month : `${month} '${String(start.getFullYear()).slice(2)}` }
+    }
+    const year = day.getFullYear() - back
+    return { start: new Date(year, 0, 1), end: new Date(year, 11, 31), label: String(year) }
+  })
+}
+
 export const FIELD_TYPES = {
   number: 'Number',
   text: 'Text',
@@ -71,10 +100,12 @@ export function describeEntry(tracker, entry) {
 }
 
 // Per-day points for the tracker's graph, plus a summary number and a description of what is plotted
-export function getGraph(tracker, entries) {
+export function getGraph(tracker, entries, period = 'daily', today = new Date()) {
   const { source, agg, days } = tracker.graph ?? DEFAULT_GRAPH
   const field = tracker.fields.find(f => f.id === source)
   const average = field && field.type !== 'checkbox' && agg === 'avg'
+
+  if (period !== 'daily') return getPeriodGraph(tracker, entries, period, today, field, average)
 
   const points = getLastNDays(days).map(({ dateStr, dayName }) => {
     const dayEntries = entries.filter(entry => entry.trackerId === tracker.id && entry.date === dateStr)
@@ -95,7 +126,26 @@ export function getGraph(tracker, entries) {
   if (field) what = field.type === 'checkbox' ? `${field.label} (times Yes)` : `${average ? 'Average' : 'Total'} ${field.label}`
 
   // Entry counts and Yes counts are whole numbers, so the chart shouldn't show ticks like 0.25
-  return { points, summary: Number(summary.toFixed(1)), what, days, whole: !field || field.type === 'checkbox' }
+  return { points, summary: Number(summary.toFixed(1)), what, days, whole: !field || field.type === 'checkbox', title: `Last ${days} days` }
+}
+
+// The same graph over weeks, months or years: each bar adds up (or averages) every entry in that stretch
+function getPeriodGraph(tracker, entries, period, today, field, average) {
+  const mine = entries.filter(entry => entry.trackerId === tracker.id).map(entry => {
+    const [m, d, y] = entry.date.split('/').map(Number)
+    return { entry, time: new Date(y, m - 1, d).getTime() }
+  })
+  const points = periodBuckets(period, today).map(({ start, end, label }) => {
+    const inside = mine.filter(x => x.time >= start.getTime() && x.time <= end.getTime()).map(x => x.entry)
+    if (!field) return { label, value: inside.length, n: inside.length }
+    const nums = inside.map(entry => entry.values[field.id]).filter(v => v !== undefined).map(Number)
+    const sum = nums.reduce((total, n) => total + n, 0)
+    return { label, value: Number((average && nums.length > 0 ? sum / nums.length : sum).toFixed(2)), n: nums.length }
+  })
+  const unit = PERIODS.find(p => p.id === period).unit
+  let what = `Entries per ${unit}`
+  if (field) what = field.type === 'checkbox' ? `${field.label} (times Yes)` : `${average ? 'Average' : 'Total'} ${field.label}`
+  return { points, what, days: null, whole: !field || field.type === 'checkbox', title: PERIODS.find(p => p.id === period).title() }
 }
 
 // Imported JSON can be hand-edited, so malformed tracker data is rejected instead of crashing the UI

@@ -11,14 +11,17 @@ import FileManager from './components/FileManager'
 import AccountPage from './components/AccountPage'
 import TrackerName from './components/TrackerName'
 import { ThemeProvider } from './context/ThemeContext'
+import { DashboardProvider } from './context/DashboardContext'
+import { CelebrationLayer } from './components/Celebration'
 import { SyncStatus, MigrationBanner } from './components/SyncStatus'
+import TabBar from './components/TabBar'
 
 // Every tracker gets a tab between these two groups, followed by the "+" button
 const TABS_BEFORE = [{ id: 'dashboard', label: 'Dashboard' }]
 
 const TABS_AFTER = [
-  { id: 'history', label: 'History' },
-  { id: 'data', label: 'Data Management' },
+  { id: 'history', label: 'History', name: 'History' },
+  { id: 'data', label: 'Data Management', name: 'Data Management' },
 ]
 
 function AppContent() {
@@ -28,7 +31,7 @@ function AppContent() {
   const [showAccount, setShowAccount] = useState(false)
   const displayName = user?.user_metadata?.name || user?.email
 
-  const trackerTabs = trackers.map((tracker) => ({ id: `tracker-${tracker.id}`, label: <TrackerName tracker={tracker} />, color: tracker.color }))
+  const trackerTabs = trackers.map((tracker) => ({ id: `tracker-${tracker.id}`, label: <TrackerName tracker={tracker} />, name: tracker.name, color: tracker.color }))
   const activeTracker = trackers.find((tracker) => `tracker-${tracker.id}` === activeTab)
 
   // Changes that never reached the cloud stay in this browser, so ask before leaving them behind
@@ -41,21 +44,6 @@ function AppContent() {
     }
     signOut()
   }
-
-  const renderTab = (t, className = '') => (
-    <button
-      key={t.id}
-      onClick={() => setActiveTab(t.id)}
-      style={t.color && activeTab === t.id ? { borderColor: t.color } : undefined}
-      className={`py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${className} ${
-        activeTab === t.id
-          ? 'border-indigo-500 text-indigo-600'
-          : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-      }`}
-    >
-      {t.label}
-    </button>
-  )
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -90,24 +78,14 @@ function AppContent() {
 
         {showAccount ? <AccountPage onBack={() => setShowAccount(false)} /> : (
         <>
-        <div className="mb-6 border-b border-gray-200">
-          <nav className="flex space-x-8 overflow-x-auto">
-            {TABS_BEFORE.map(renderTab)}
-            {trackerTabs.map(renderTab)}
-            <button
-              onClick={() => setActiveTab('new-tracker')}
-              aria-label="Add tracker"
-              title="Add tracker"
-              className={`self-center shrink-0 w-8 h-8 rounded-full border text-xl leading-none flex items-center justify-center pb-[3px] transition-colors ${
-                activeTab === 'new-tracker'
-                  ? 'bg-indigo-600 border-indigo-600 text-white'
-                  : 'border-indigo-300 text-indigo-600 hover:bg-indigo-50'
-              }`}
-            >
-              +
-            </button>
-            {TABS_AFTER.map((t, i) => renderTab(t, i === 0 ? '!ml-auto' : ''))}
-          </nav>
+        <div className="mb-6 border-b border-gray-200 relative">
+          <TabBar
+            before={TABS_BEFORE}
+            trackers={trackerTabs}
+            after={TABS_AFTER}
+            active={activeTab}
+            onSelect={setActiveTab}
+          />
         </div>
 
         <MigrationBanner />
@@ -156,7 +134,10 @@ function Gate() {
 
   return (
     <HealthDataProvider key={user.id} userId={user.id}>
-      <AppContent />
+      <DashboardProvider>
+        <AppContent />
+        <CelebrationLayer />
+      </DashboardProvider>
     </HealthDataProvider>
   )
 }
