@@ -9,6 +9,7 @@ import CustomTracker from './modules/CustomTracker'
 import Dashboard from './components/Dashboard'
 import DailyGraph from './components/DailyGraph'
 import WeeklyGraph from './components/WeeklyGraph'
+import AnalyticsPanel from './components/analytics/AnalyticsPanel'
 import SleepWeeklyGraph from './components/SleepWeeklyGraph'
 import ExerciseWeeklyGraph from './components/ExerciseWeeklyGraph'
 import NutritionWeeklyGraph from './components/NutritionWeeklyGraph'
@@ -87,33 +88,45 @@ function AppContent() {
         {activeTab === 'dashboard' && <Dashboard />}
 
         {activeTab === 'mood' && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <MoodTracker />
-            <DailyGraph />
-            <WeeklyGraph />
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <MoodTracker />
+              <DailyGraph />
+              <WeeklyGraph />
+            </div>
+            <AnalyticsPanel trackerKey="mood" />
           </div>
         )}
 
         {activeTab === 'sleep' && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <SleepTracker />
-            <SleepWeeklyGraph />
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <SleepTracker />
+              <SleepWeeklyGraph />
+            </div>
+            <AnalyticsPanel trackerKey="sleep" />
           </div>
         )}
 
         {activeTab === 'exercise' && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <ExerciseTracker />
-            <ExerciseWeeklyGraph />
-            <WeightTracker />
-            <WeightGraph />
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <ExerciseTracker />
+              <ExerciseWeeklyGraph />
+              <WeightTracker />
+              <WeightGraph />
+            </div>
+            <AnalyticsPanel trackerKey="exercise" />
           </div>
         )}
 
         {activeTab === 'nutrition' && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <NutritionTracker />
-            <NutritionWeeklyGraph />
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <NutritionTracker />
+              <NutritionWeeklyGraph />
+            </div>
+            <AnalyticsPanel trackerKey="nutrition" />
           </div>
         )}
 

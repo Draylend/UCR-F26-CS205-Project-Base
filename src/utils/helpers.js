@@ -37,3 +37,19 @@ export function byDateDesc(a, b) {
 export function getTodayInput() {
   return new Date().toLocaleDateString('en-CA')
 }
+
+// "M/D/YYYY", the format entry dates are stored in
+export function formatDate(date) {
+  return date.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' })
+}
+
+// Every day from start to end (inclusive) as Date objects
+export function getDaysBetween(start, end) {
+  const days = []
+  const day = new Date(start)
+  while (day <= end) {
+    days.push(new Date(day))
+    day.setDate(day.getDate() + 1)
+  }
+  return days
+}

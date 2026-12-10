@@ -173,7 +173,7 @@ function FileManager() {
               id="importText"
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
-              placeholder='{"moodEntries": [...], "sleepEntries": [...], "exerciseEntries": [...], "nutritionEntries": [...], "weightEntries": [...], "customTrackers": [...], "customEntries": [...] }'
+              placeholder='{"moodEntries": [...], "sleepEntries": [...], "exerciseEntries": [...], "nutritionEntries": [...], "weightEntries": [...], "customTrackers": [...], "customEntries": [...], "goals": [...] }'
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-mono text-sm"
               rows="8"
             />
@@ -278,7 +278,8 @@ function FileManager() {
           "options": [{ "id": 0, "label": "None" }, { "id": 1, "label": "Mild" }, { "id": 2, "label": "Strong" }]
         }
       ],
-      "graph": { "source": 1, "agg": "sum", "days": 7 }
+      "graph": { "source": 1, "agg": "sum", "days": 7 },
+      "analytics": { "trends": true, "goals": true, "heatmap": true, "correlation": true, "prediction": true }
     }
   ],
   "customEntries": [
@@ -289,6 +290,9 @@ function FileManager() {
       "values": { "1": 3, "2": 1, "3": 2 },
       "note": ""
     }
+  ],
+  "goals": [
+    { "id": 1, "tracker": "sleep", "variable": "sleep.hours", "comparator": "atLeast", "target": 7 }
   ]
 }`}
           </pre>
@@ -302,7 +306,12 @@ function FileManager() {
             (such as 1 to 5), its <code>label</code> is that number&apos;s name, and entries store the number.
             Field types: number, text, date, time, dropdown, scale, checkbox. In{' '}
             <code>graph</code>, <code>source</code> is &quot;count&quot; or a field id, <code>agg</code> is
-            &quot;sum&quot; or &quot;avg&quot;, and <code>days</code> is 7 or 30. If the custom tracker data in a
+            &quot;sum&quot; or &quot;avg&quot;, and <code>days</code> is 7 or 30. Optional <code>analytics</code> on a custom tracker turns the
+            Analytics sections on or off (missing means all on), and a number or scale field can set{' '}
+            <code>&quot;daily&quot;: &quot;sum&quot;</code> or <code>&quot;avg&quot;</code> for how several entries in one day are
+            combined. Goals: <code>tracker</code> is mood, sleep, exercise, nutrition or <code>custom-&lt;tracker id&gt;</code>,{' '}
+            <code>variable</code> is a name such as <code>sleep.hours</code> or <code>custom-&lt;tracker id&gt;.&lt;field id&gt;</code>,
+            and <code>comparator</code> is &quot;atLeast&quot; or &quot;atMost&quot;. If the custom tracker or goal data in a
             file is malformed, all of it is skipped on import.
           </p>
         </div>
