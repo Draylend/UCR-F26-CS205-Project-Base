@@ -5,7 +5,7 @@ import { describeEntry } from '../utils/customTrackers'
 import NoteInput from '../components/NoteInput'
 import EntryRow from '../components/EntryRow'
 import CustomTrackerEditor from '../components/CustomTrackerEditor'
-import CustomTrackerGraph from '../components/CustomTrackerGraph'
+import AnalyticsPanel from '../components/analytics/AnalyticsPanel'
 
 const inputClass = 'mt-1 w-full border border-gray-300 rounded-lg px-2 py-1 focus:ring-2 focus:ring-indigo-500 focus:border-transparent'
 
@@ -110,7 +110,8 @@ function CustomTracker({ tracker, onDeleted }) {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div className="space-y-6">
+    <div className="lg:max-w-3xl">
       <div className="bg-white rounded-lg shadow-lg p-6">
         <div className="flex justify-between items-start gap-3 mb-4">
           <h2 className="text-2xl font-semibold text-gray-800">{tracker.name}</h2>
@@ -176,7 +177,8 @@ function CustomTracker({ tracker, onDeleted }) {
         </div>
       </div>
 
-      <CustomTrackerGraph tracker={tracker} />
+    </div>
+    <AnalyticsPanel trackerKey={`custom-${tracker.id}`} tracker={tracker} />
     </div>
   )
 }

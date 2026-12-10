@@ -1,6 +1,7 @@
-import { createContext, useContext, useState, useEffect, useRef } from 'react'
+import { createContext, useContext, useState, useEffect, useRef, useMemo } from 'react'
 import { EMPTY_DATA, loadData, saveData, pickTrackerData, saveFileHandleInfo, getFileHandleInfo } from '../utils/storage'
 import { createFile, openFile, writeFile, readFile } from '../utils/fileOperations'
+import { buildVariables, customVariables } from '../utils/variables'
 
 const HealthDataContext = createContext()
 
@@ -10,6 +11,7 @@ export function HealthDataProvider({ children }) {
   const [fileHandle, setFileHandle] = useState(null)
   const [fileStatus, setFileStatus] = useState('none') // 'none', 'saving', 'saved', 'error'
   const fileHandleRef = useRef(null)
+  const variables = useMemo(() => buildVariables(data), [data])
 
   // Load data on startup
   useEffect(() => {
@@ -126,12 +128,27 @@ export function HealthDataProvider({ children }) {
     setData(d => ({ ...d, [key]: d[key].map(item => (item.id === id ? entry : item)) }))
   }
 
-  // Removes a custom tracker's definition together with all of its entries
+  // Adds a new custom tracker or replaces an existing one
+  const saveCustomTracker = (tracker) => {
+    setData(d => {
+      const exists = d.customTrackers.some(t => t.id === tracker.id)
+      const validVariables = customVariables(tracker, []).map(variable => variable.key)
+      return {
+        ...d,
+        customTrackers: exists ? d.customTrackers.map(t => (t.id === tracker.id ? tracker : t)) : [...d.customTrackers, tracker],
+        // A goal on a removed field must go, or it would attach to a new field that reuses the id
+        goals: d.goals.filter(goal => goal.tracker !== `custom-${tracker.id}` || validVariables.includes(goal.variable)),
+      }
+    })
+  }
+
+  // Removes a custom tracker's definition together with all of its entries and goals
   const deleteCustomTracker = (id) => {
     setData(d => ({
       ...d,
       customTrackers: d.customTrackers.filter(tracker => tracker.id !== id),
       customEntries: d.customEntries.filter(entry => entry.trackerId !== id),
+      goals: d.goals.filter(goal => goal.tracker !== `custom-${id}`),
     }))
   }
 
@@ -160,9 +177,11 @@ export function HealthDataProvider({ children }) {
     <HealthDataContext.Provider
       value={{
         data,
+        variables,
         addEntry,
         deleteEntry,
         updateEntry,
+        saveCustomTracker,
         deleteCustomTracker,
         clearData,
         exportData,

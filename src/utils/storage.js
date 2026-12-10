@@ -1,4 +1,5 @@
 import { isValidTracker, isValidEntry } from './customTrackers'
+import { isValidGoal } from './variables'
 
 const STORAGE_KEY = 'healthTrackingData'
 const FILE_HANDLE_KEY = 'healthTrackingFileHandle'
@@ -12,6 +13,7 @@ export const EMPTY_DATA = {
   weightEntries: [],
   customTrackers: [], // definitions of user-created trackers
   customEntries: [], // entries for all custom trackers, linked by trackerId
+  goals: [], // daily goals set on the analytics panels
 }
 
 export function loadData() {
@@ -47,6 +49,7 @@ export function pickTrackerData(obj) {
     delete picked.customTrackers
     delete picked.customEntries
   }
+  if (picked.goals && !picked.goals.every(isValidGoal)) delete picked.goals
   return picked
 }
 

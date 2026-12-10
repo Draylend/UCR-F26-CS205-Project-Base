@@ -23,6 +23,446 @@
       "time": "6:00 PM",
       "date": "11/27/2026",
       "note": ""
+    },
+    {
+      "id": 1700000000002,
+      "mood": 2,
+      "timestamp": "2026-11-24T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/24/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000008,
+      "mood": 2,
+      "timestamp": "2026-11-23T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/23/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000012,
+      "mood": 2,
+      "timestamp": "2026-11-22T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/22/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000017,
+      "mood": 3,
+      "timestamp": "2026-11-21T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/21/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000021,
+      "mood": 3,
+      "timestamp": "2026-11-20T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/20/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000026,
+      "mood": 2,
+      "timestamp": "2026-11-19T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/19/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000034,
+      "mood": 4,
+      "timestamp": "2026-11-17T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/17/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000038,
+      "mood": 2,
+      "timestamp": "2026-11-16T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/16/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000044,
+      "mood": 2,
+      "timestamp": "2026-11-15T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/15/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000049,
+      "mood": 4,
+      "timestamp": "2026-11-14T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/14/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000053,
+      "mood": 3,
+      "timestamp": "2026-11-13T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/13/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000058,
+      "mood": 3,
+      "timestamp": "2026-11-12T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/12/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000063,
+      "mood": 4,
+      "timestamp": "2026-11-11T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/11/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000066,
+      "mood": 4,
+      "timestamp": "2026-11-10T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/10/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000071,
+      "mood": 2,
+      "timestamp": "2026-11-09T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/9/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000076,
+      "mood": 3,
+      "timestamp": "2026-11-08T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/8/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000085,
+      "mood": 2,
+      "timestamp": "2026-11-06T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/6/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000090,
+      "mood": 1,
+      "timestamp": "2026-11-05T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/5/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000094,
+      "mood": 2,
+      "timestamp": "2026-11-04T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/4/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000100,
+      "mood": 4,
+      "timestamp": "2026-11-03T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/3/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000103,
+      "mood": 4,
+      "timestamp": "2026-11-02T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/2/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000107,
+      "mood": 3,
+      "timestamp": "2026-11-01T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "11/1/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000112,
+      "mood": 2,
+      "timestamp": "2026-10-31T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/31/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000118,
+      "mood": 4,
+      "timestamp": "2026-10-30T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/30/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000122,
+      "mood": 3,
+      "timestamp": "2026-10-29T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/29/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000127,
+      "mood": 4,
+      "timestamp": "2026-10-28T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/28/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000136,
+      "mood": 4,
+      "timestamp": "2026-10-26T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/26/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000140,
+      "mood": 3,
+      "timestamp": "2026-10-25T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/25/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000144,
+      "mood": 2,
+      "timestamp": "2026-10-24T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/24/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000148,
+      "mood": 3,
+      "timestamp": "2026-10-23T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/23/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000154,
+      "mood": 4,
+      "timestamp": "2026-10-22T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/22/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000159,
+      "mood": 3,
+      "timestamp": "2026-10-21T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/21/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000163,
+      "mood": 4,
+      "timestamp": "2026-10-20T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/20/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000168,
+      "mood": 2,
+      "timestamp": "2026-10-19T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/19/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000174,
+      "mood": 4,
+      "timestamp": "2026-10-18T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/18/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000177,
+      "mood": 3,
+      "timestamp": "2026-10-17T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/17/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000185,
+      "mood": 4,
+      "timestamp": "2026-10-15T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/15/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000190,
+      "mood": 4,
+      "timestamp": "2026-10-14T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/14/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000195,
+      "mood": 2,
+      "timestamp": "2026-10-13T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/13/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000200,
+      "mood": 2,
+      "timestamp": "2026-10-12T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/12/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000204,
+      "mood": 3,
+      "timestamp": "2026-10-11T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/11/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000210,
+      "mood": 2,
+      "timestamp": "2026-10-10T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/10/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000214,
+      "mood": 4,
+      "timestamp": "2026-10-09T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/9/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000218,
+      "mood": 4,
+      "timestamp": "2026-10-08T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/8/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000223,
+      "mood": 2,
+      "timestamp": "2026-10-07T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/7/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000228,
+      "mood": 4,
+      "timestamp": "2026-10-06T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/6/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000236,
+      "mood": 3,
+      "timestamp": "2026-10-04T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/4/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000241,
+      "mood": 2,
+      "timestamp": "2026-10-03T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/3/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000246,
+      "mood": 3,
+      "timestamp": "2026-10-02T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/2/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000250,
+      "mood": 2,
+      "timestamp": "2026-10-01T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "10/1/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000255,
+      "mood": 2,
+      "timestamp": "2026-09-30T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "9/30/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000259,
+      "mood": 3,
+      "timestamp": "2026-09-29T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "9/29/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000265,
+      "mood": 3,
+      "timestamp": "2026-09-28T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "9/28/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000269,
+      "mood": 3,
+      "timestamp": "2026-09-27T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "9/27/2026",
+      "note": ""
+    },
+    {
+      "id": 1700000000273,
+      "mood": 2,
+      "timestamp": "2026-09-26T12:00:00.000Z",
+      "time": "12:00 PM",
+      "date": "9/26/2026",
+      "note": ""
     }
   ],
   "sleepEntries": [
@@ -43,6 +483,483 @@
       "hours": 6.5,
       "quality": 2,
       "note": "Woke up twice during the night."
+    },
+    {
+      "id": 1700000000001,
+      "date": "11/24/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 6.5,
+      "quality": 3,
+      "note": ""
+    },
+    {
+      "id": 1700000000007,
+      "date": "11/23/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 7.5,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000011,
+      "date": "11/22/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 6,
+      "quality": 1,
+      "note": ""
+    },
+    {
+      "id": 1700000000016,
+      "date": "11/21/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 7.5,
+      "quality": 3,
+      "note": ""
+    },
+    {
+      "id": 1700000000025,
+      "date": "11/19/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 7.5,
+      "quality": 3,
+      "note": ""
+    },
+    {
+      "id": 1700000000029,
+      "date": "11/18/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 6.5,
+      "quality": 1,
+      "note": ""
+    },
+    {
+      "id": 1700000000033,
+      "date": "11/17/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 8,
+      "quality": 3,
+      "note": ""
+    },
+    {
+      "id": 1700000000037,
+      "date": "11/16/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 7,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000043,
+      "date": "11/15/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 6.5,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000048,
+      "date": "11/14/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 8.5,
+      "quality": 3,
+      "note": ""
+    },
+    {
+      "id": 1700000000052,
+      "date": "11/13/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 8,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000057,
+      "date": "11/12/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 7,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000065,
+      "date": "11/10/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 8.5,
+      "quality": 4,
+      "note": ""
+    },
+    {
+      "id": 1700000000070,
+      "date": "11/9/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 6,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000075,
+      "date": "11/8/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 7,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000080,
+      "date": "11/7/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 7.5,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000084,
+      "date": "11/6/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 6.5,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000089,
+      "date": "11/5/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 6,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000093,
+      "date": "11/4/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 6.5,
+      "quality": 1,
+      "note": ""
+    },
+    {
+      "id": 1700000000099,
+      "date": "11/3/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 8,
+      "quality": 4,
+      "note": ""
+    },
+    {
+      "id": 1700000000106,
+      "date": "11/1/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 7,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000111,
+      "date": "10/31/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 6,
+      "quality": 1,
+      "note": ""
+    },
+    {
+      "id": 1700000000117,
+      "date": "10/30/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 7.5,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000121,
+      "date": "10/29/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 6,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000126,
+      "date": "10/28/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 8.5,
+      "quality": 4,
+      "note": ""
+    },
+    {
+      "id": 1700000000131,
+      "date": "10/27/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 5.5,
+      "quality": 1,
+      "note": ""
+    },
+    {
+      "id": 1700000000135,
+      "date": "10/26/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 7.5,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000139,
+      "date": "10/25/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 7.5,
+      "quality": 3,
+      "note": ""
+    },
+    {
+      "id": 1700000000147,
+      "date": "10/23/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 7.5,
+      "quality": 3,
+      "note": ""
+    },
+    {
+      "id": 1700000000153,
+      "date": "10/22/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 8.5,
+      "quality": 3,
+      "note": ""
+    },
+    {
+      "id": 1700000000158,
+      "date": "10/21/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 6.5,
+      "quality": 1,
+      "note": ""
+    },
+    {
+      "id": 1700000000162,
+      "date": "10/20/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 8.5,
+      "quality": 4,
+      "note": ""
+    },
+    {
+      "id": 1700000000167,
+      "date": "10/19/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 7,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000173,
+      "date": "10/18/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 8.5,
+      "quality": 4,
+      "note": ""
+    },
+    {
+      "id": 1700000000176,
+      "date": "10/17/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 7,
+      "quality": 3,
+      "note": ""
+    },
+    {
+      "id": 1700000000181,
+      "date": "10/16/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 5.5,
+      "quality": 1,
+      "note": ""
+    },
+    {
+      "id": 1700000000189,
+      "date": "10/14/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 8.5,
+      "quality": 4,
+      "note": ""
+    },
+    {
+      "id": 1700000000194,
+      "date": "10/13/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 7.5,
+      "quality": 3,
+      "note": ""
+    },
+    {
+      "id": 1700000000199,
+      "date": "10/12/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 7,
+      "quality": 3,
+      "note": ""
+    },
+    {
+      "id": 1700000000203,
+      "date": "10/11/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 6.5,
+      "quality": 1,
+      "note": ""
+    },
+    {
+      "id": 1700000000209,
+      "date": "10/10/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 5.5,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000213,
+      "date": "10/9/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 8.5,
+      "quality": 4,
+      "note": ""
+    },
+    {
+      "id": 1700000000217,
+      "date": "10/8/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 7.5,
+      "quality": 3,
+      "note": ""
+    },
+    {
+      "id": 1700000000222,
+      "date": "10/7/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 6,
+      "quality": 1,
+      "note": ""
+    },
+    {
+      "id": 1700000000231,
+      "date": "10/5/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 5.5,
+      "quality": 1,
+      "note": ""
+    },
+    {
+      "id": 1700000000235,
+      "date": "10/4/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 8.5,
+      "quality": 4,
+      "note": ""
+    },
+    {
+      "id": 1700000000240,
+      "date": "10/3/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 6,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000245,
+      "date": "10/2/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 6,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000249,
+      "date": "10/1/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 6,
+      "quality": 1,
+      "note": ""
+    },
+    {
+      "id": 1700000000254,
+      "date": "9/30/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 5.5,
+      "quality": 1,
+      "note": ""
+    },
+    {
+      "id": 1700000000258,
+      "date": "9/29/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 6,
+      "quality": 2,
+      "note": ""
+    },
+    {
+      "id": 1700000000264,
+      "date": "9/28/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 8,
+      "quality": 4,
+      "note": ""
+    },
+    {
+      "id": 1700000000272,
+      "date": "9/26/2026",
+      "bedtime": "23:00",
+      "wakeTime": "07:00",
+      "hours": 6,
+      "quality": 1,
+      "note": ""
     }
   ],
   "exerciseEntries": [
@@ -61,6 +978,326 @@
       "duration": 30,
       "calories": 320,
       "note": "Easy pace along the river trail."
+    },
+    {
+      "id": 1700000000003,
+      "date": "11/24/2026",
+      "type": "Running",
+      "duration": 20,
+      "calories": 200,
+      "note": ""
+    },
+    {
+      "id": 1700000000013,
+      "date": "11/22/2026",
+      "type": "Strength training",
+      "duration": 20,
+      "calories": 160,
+      "note": ""
+    },
+    {
+      "id": 1700000000018,
+      "date": "11/21/2026",
+      "type": "Cycling",
+      "duration": 20,
+      "calories": 160,
+      "note": ""
+    },
+    {
+      "id": 1700000000027,
+      "date": "11/19/2026",
+      "type": "Strength training",
+      "duration": 60,
+      "calories": 600,
+      "note": ""
+    },
+    {
+      "id": 1700000000030,
+      "date": "11/18/2026",
+      "type": "Strength training",
+      "duration": 20,
+      "calories": 200,
+      "note": ""
+    },
+    {
+      "id": 1700000000039,
+      "date": "11/16/2026",
+      "type": "Running",
+      "duration": 30,
+      "calories": 240,
+      "note": ""
+    },
+    {
+      "id": 1700000000045,
+      "date": "11/15/2026",
+      "type": "Running",
+      "duration": 20,
+      "calories": 200,
+      "note": ""
+    },
+    {
+      "id": 1700000000054,
+      "date": "11/13/2026",
+      "type": "Cycling",
+      "duration": 40,
+      "calories": 400,
+      "note": ""
+    },
+    {
+      "id": 1700000000059,
+      "date": "11/12/2026",
+      "type": "Running",
+      "duration": 40,
+      "calories": 360,
+      "note": ""
+    },
+    {
+      "id": 1700000000067,
+      "date": "11/10/2026",
+      "type": "Strength training",
+      "duration": 40,
+      "calories": 320,
+      "note": ""
+    },
+    {
+      "id": 1700000000072,
+      "date": "11/9/2026",
+      "type": "Running",
+      "duration": 40,
+      "calories": 320,
+      "note": ""
+    },
+    {
+      "id": 1700000000081,
+      "date": "11/7/2026",
+      "type": "Cycling",
+      "duration": 60,
+      "calories": 540,
+      "note": ""
+    },
+    {
+      "id": 1700000000086,
+      "date": "11/6/2026",
+      "type": "Running",
+      "duration": 30,
+      "calories": 240,
+      "note": ""
+    },
+    {
+      "id": 1700000000095,
+      "date": "11/4/2026",
+      "type": "Strength training",
+      "duration": 40,
+      "calories": 400,
+      "note": ""
+    },
+    {
+      "id": 1700000000101,
+      "date": "11/3/2026",
+      "type": "Strength training",
+      "duration": 20,
+      "calories": 180,
+      "note": ""
+    },
+    {
+      "id": 1700000000108,
+      "date": "11/1/2026",
+      "type": "Running",
+      "duration": 30,
+      "calories": 240,
+      "note": ""
+    },
+    {
+      "id": 1700000000113,
+      "date": "10/31/2026",
+      "type": "Running",
+      "duration": 20,
+      "calories": 200,
+      "note": ""
+    },
+    {
+      "id": 1700000000123,
+      "date": "10/29/2026",
+      "type": "Strength training",
+      "duration": 40,
+      "calories": 360,
+      "note": ""
+    },
+    {
+      "id": 1700000000128,
+      "date": "10/28/2026",
+      "type": "Cycling",
+      "duration": 45,
+      "calories": 405,
+      "note": ""
+    },
+    {
+      "id": 1700000000137,
+      "date": "10/26/2026",
+      "type": "Strength training",
+      "duration": 40,
+      "calories": 320,
+      "note": ""
+    },
+    {
+      "id": 1700000000141,
+      "date": "10/25/2026",
+      "type": "Cycling",
+      "duration": 20,
+      "calories": 200,
+      "note": ""
+    },
+    {
+      "id": 1700000000149,
+      "date": "10/23/2026",
+      "type": "Running",
+      "duration": 60,
+      "calories": 480,
+      "note": ""
+    },
+    {
+      "id": 1700000000155,
+      "date": "10/22/2026",
+      "type": "Cycling",
+      "duration": 20,
+      "calories": 160,
+      "note": ""
+    },
+    {
+      "id": 1700000000164,
+      "date": "10/20/2026",
+      "type": "Cycling",
+      "duration": 20,
+      "calories": 160,
+      "note": ""
+    },
+    {
+      "id": 1700000000169,
+      "date": "10/19/2026",
+      "type": "Strength training",
+      "duration": 60,
+      "calories": 480,
+      "note": ""
+    },
+    {
+      "id": 1700000000178,
+      "date": "10/17/2026",
+      "type": "Cycling",
+      "duration": 30,
+      "calories": 270,
+      "note": ""
+    },
+    {
+      "id": 1700000000182,
+      "date": "10/16/2026",
+      "type": "Cycling",
+      "duration": 45,
+      "calories": 405,
+      "note": ""
+    },
+    {
+      "id": 1700000000191,
+      "date": "10/14/2026",
+      "type": "Strength training",
+      "duration": 45,
+      "calories": 450,
+      "note": ""
+    },
+    {
+      "id": 1700000000196,
+      "date": "10/13/2026",
+      "type": "Strength training",
+      "duration": 20,
+      "calories": 200,
+      "note": ""
+    },
+    {
+      "id": 1700000000205,
+      "date": "10/11/2026",
+      "type": "Strength training",
+      "duration": 40,
+      "calories": 360,
+      "note": ""
+    },
+    {
+      "id": 1700000000211,
+      "date": "10/10/2026",
+      "type": "Cycling",
+      "duration": 60,
+      "calories": 600,
+      "note": ""
+    },
+    {
+      "id": 1700000000219,
+      "date": "10/8/2026",
+      "type": "Running",
+      "duration": 60,
+      "calories": 480,
+      "note": ""
+    },
+    {
+      "id": 1700000000224,
+      "date": "10/7/2026",
+      "type": "Strength training",
+      "duration": 20,
+      "calories": 200,
+      "note": ""
+    },
+    {
+      "id": 1700000000232,
+      "date": "10/5/2026",
+      "type": "Running",
+      "duration": 60,
+      "calories": 540,
+      "note": ""
+    },
+    {
+      "id": 1700000000237,
+      "date": "10/4/2026",
+      "type": "Cycling",
+      "duration": 60,
+      "calories": 600,
+      "note": ""
+    },
+    {
+      "id": 1700000000247,
+      "date": "10/2/2026",
+      "type": "Cycling",
+      "duration": 60,
+      "calories": 480,
+      "note": ""
+    },
+    {
+      "id": 1700000000251,
+      "date": "10/1/2026",
+      "type": "Cycling",
+      "duration": 20,
+      "calories": 200,
+      "note": ""
+    },
+    {
+      "id": 1700000000260,
+      "date": "9/29/2026",
+      "type": "Cycling",
+      "duration": 30,
+      "calories": 270,
+      "note": ""
+    },
+    {
+      "id": 1700000000266,
+      "date": "9/28/2026",
+      "type": "Cycling",
+      "duration": 30,
+      "calories": 300,
+      "note": ""
+    },
+    {
+      "id": 1700000000274,
+      "date": "9/26/2026",
+      "type": "Cycling",
+      "duration": 20,
+      "calories": 180,
+      "note": ""
     }
   ],
   "nutritionEntries": [
@@ -103,6 +1340,486 @@
       "meal": "Pasta",
       "calories": 720,
       "note": ""
+    },
+    {
+      "id": 1700000000004,
+      "date": "11/24/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 1896,
+      "note": ""
+    },
+    {
+      "id": 1700000000009,
+      "date": "11/23/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2228,
+      "note": ""
+    },
+    {
+      "id": 1700000000014,
+      "date": "11/22/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2445,
+      "note": ""
+    },
+    {
+      "id": 1700000000019,
+      "date": "11/21/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 1847,
+      "note": ""
+    },
+    {
+      "id": 1700000000022,
+      "date": "11/20/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2353,
+      "note": ""
+    },
+    {
+      "id": 1700000000028,
+      "date": "11/19/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 1992,
+      "note": ""
+    },
+    {
+      "id": 1700000000031,
+      "date": "11/18/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2010,
+      "note": ""
+    },
+    {
+      "id": 1700000000035,
+      "date": "11/17/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2276,
+      "note": ""
+    },
+    {
+      "id": 1700000000040,
+      "date": "11/16/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2388,
+      "note": ""
+    },
+    {
+      "id": 1700000000046,
+      "date": "11/15/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2228,
+      "note": ""
+    },
+    {
+      "id": 1700000000050,
+      "date": "11/14/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2231,
+      "note": ""
+    },
+    {
+      "id": 1700000000055,
+      "date": "11/13/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2158,
+      "note": ""
+    },
+    {
+      "id": 1700000000060,
+      "date": "11/12/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2513,
+      "note": ""
+    },
+    {
+      "id": 1700000000064,
+      "date": "11/11/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2497,
+      "note": ""
+    },
+    {
+      "id": 1700000000068,
+      "date": "11/10/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2272,
+      "note": ""
+    },
+    {
+      "id": 1700000000073,
+      "date": "11/9/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2556,
+      "note": ""
+    },
+    {
+      "id": 1700000000077,
+      "date": "11/8/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 1882,
+      "note": ""
+    },
+    {
+      "id": 1700000000082,
+      "date": "11/7/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2523,
+      "note": ""
+    },
+    {
+      "id": 1700000000087,
+      "date": "11/6/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 1980,
+      "note": ""
+    },
+    {
+      "id": 1700000000091,
+      "date": "11/5/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2403,
+      "note": ""
+    },
+    {
+      "id": 1700000000096,
+      "date": "11/4/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2379,
+      "note": ""
+    },
+    {
+      "id": 1700000000102,
+      "date": "11/3/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2598,
+      "note": ""
+    },
+    {
+      "id": 1700000000104,
+      "date": "11/2/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2207,
+      "note": ""
+    },
+    {
+      "id": 1700000000109,
+      "date": "11/1/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2013,
+      "note": ""
+    },
+    {
+      "id": 1700000000114,
+      "date": "10/31/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 1954,
+      "note": ""
+    },
+    {
+      "id": 1700000000119,
+      "date": "10/30/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2428,
+      "note": ""
+    },
+    {
+      "id": 1700000000124,
+      "date": "10/29/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 1925,
+      "note": ""
+    },
+    {
+      "id": 1700000000129,
+      "date": "10/28/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 1887,
+      "note": ""
+    },
+    {
+      "id": 1700000000132,
+      "date": "10/27/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2290,
+      "note": ""
+    },
+    {
+      "id": 1700000000138,
+      "date": "10/26/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2506,
+      "note": ""
+    },
+    {
+      "id": 1700000000142,
+      "date": "10/25/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2067,
+      "note": ""
+    },
+    {
+      "id": 1700000000145,
+      "date": "10/24/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2028,
+      "note": ""
+    },
+    {
+      "id": 1700000000150,
+      "date": "10/23/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2045,
+      "note": ""
+    },
+    {
+      "id": 1700000000156,
+      "date": "10/22/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2086,
+      "note": ""
+    },
+    {
+      "id": 1700000000160,
+      "date": "10/21/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2152,
+      "note": ""
+    },
+    {
+      "id": 1700000000165,
+      "date": "10/20/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 1904,
+      "note": ""
+    },
+    {
+      "id": 1700000000170,
+      "date": "10/19/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2290,
+      "note": ""
+    },
+    {
+      "id": 1700000000175,
+      "date": "10/18/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 1922,
+      "note": ""
+    },
+    {
+      "id": 1700000000179,
+      "date": "10/17/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2451,
+      "note": ""
+    },
+    {
+      "id": 1700000000183,
+      "date": "10/16/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2561,
+      "note": ""
+    },
+    {
+      "id": 1700000000186,
+      "date": "10/15/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 1828,
+      "note": ""
+    },
+    {
+      "id": 1700000000192,
+      "date": "10/14/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2158,
+      "note": ""
+    },
+    {
+      "id": 1700000000197,
+      "date": "10/13/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2567,
+      "note": ""
+    },
+    {
+      "id": 1700000000201,
+      "date": "10/12/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2016,
+      "note": ""
+    },
+    {
+      "id": 1700000000206,
+      "date": "10/11/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2357,
+      "note": ""
+    },
+    {
+      "id": 1700000000212,
+      "date": "10/10/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2230,
+      "note": ""
+    },
+    {
+      "id": 1700000000215,
+      "date": "10/9/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2344,
+      "note": ""
+    },
+    {
+      "id": 1700000000220,
+      "date": "10/8/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2594,
+      "note": ""
+    },
+    {
+      "id": 1700000000225,
+      "date": "10/7/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 1863,
+      "note": ""
+    },
+    {
+      "id": 1700000000229,
+      "date": "10/6/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 1908,
+      "note": ""
+    },
+    {
+      "id": 1700000000233,
+      "date": "10/5/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2375,
+      "note": ""
+    },
+    {
+      "id": 1700000000238,
+      "date": "10/4/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2420,
+      "note": ""
+    },
+    {
+      "id": 1700000000242,
+      "date": "10/3/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2346,
+      "note": ""
+    },
+    {
+      "id": 1700000000248,
+      "date": "10/2/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2258,
+      "note": ""
+    },
+    {
+      "id": 1700000000252,
+      "date": "10/1/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2046,
+      "note": ""
+    },
+    {
+      "id": 1700000000256,
+      "date": "9/30/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 1925,
+      "note": ""
+    },
+    {
+      "id": 1700000000261,
+      "date": "9/29/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 1940,
+      "note": ""
+    },
+    {
+      "id": 1700000000267,
+      "date": "9/28/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2029,
+      "note": ""
+    },
+    {
+      "id": 1700000000270,
+      "date": "9/27/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2147,
+      "note": ""
+    },
+    {
+      "id": 1700000000275,
+      "date": "9/26/2026",
+      "time": "12:30",
+      "meal": "Lunch",
+      "calories": 2367,
+      "note": ""
     }
   ],
   "weightEntries": [
@@ -129,6 +1846,96 @@
       "date": "11/27/2026",
       "weight": 165.0,
       "note": "After the run."
+    },
+    {
+      "id": 1700000000005,
+      "date": "11/24/2026",
+      "weight": 167.9,
+      "note": ""
+    },
+    {
+      "id": 1700000000023,
+      "date": "11/20/2026",
+      "weight": 167.5,
+      "note": ""
+    },
+    {
+      "id": 1700000000041,
+      "date": "11/16/2026",
+      "weight": 167.5,
+      "note": ""
+    },
+    {
+      "id": 1700000000061,
+      "date": "11/12/2026",
+      "weight": 167.7,
+      "note": ""
+    },
+    {
+      "id": 1700000000078,
+      "date": "11/8/2026",
+      "weight": 167.0,
+      "note": ""
+    },
+    {
+      "id": 1700000000097,
+      "date": "11/4/2026",
+      "weight": 167.0,
+      "note": ""
+    },
+    {
+      "id": 1700000000115,
+      "date": "10/31/2026",
+      "weight": 167.1,
+      "note": ""
+    },
+    {
+      "id": 1700000000133,
+      "date": "10/27/2026",
+      "weight": 167.2,
+      "note": ""
+    },
+    {
+      "id": 1700000000151,
+      "date": "10/23/2026",
+      "weight": 167.0,
+      "note": ""
+    },
+    {
+      "id": 1700000000171,
+      "date": "10/19/2026",
+      "weight": 167.0,
+      "note": ""
+    },
+    {
+      "id": 1700000000187,
+      "date": "10/15/2026",
+      "weight": 166.1,
+      "note": ""
+    },
+    {
+      "id": 1700000000207,
+      "date": "10/11/2026",
+      "weight": 166.2,
+      "note": ""
+    },
+    {
+      "id": 1700000000226,
+      "date": "10/7/2026",
+      "weight": 165.9,
+      "note": ""
+    },
+    {
+      "id": 1700000000243,
+      "date": "10/3/2026",
+      "weight": 166.2,
+      "note": ""
+    },
+    {
+      "id": 1700000000262,
+      "date": "9/29/2026",
+      "weight": 166.2,
+      "note": ""
     }
   ],
   "customTrackers": [
@@ -188,6 +1995,13 @@
         "source": 1,
         "agg": "sum",
         "days": 7
+      },
+      "analytics": {
+        "trends": true,
+        "goals": true,
+        "heatmap": true,
+        "correlation": true,
+        "prediction": true
       }
     },
     {
@@ -236,6 +2050,13 @@
         "source": 4,
         "agg": "sum",
         "days": 30
+      },
+      "analytics": {
+        "trends": true,
+        "goals": true,
+        "heatmap": true,
+        "correlation": true,
+        "prediction": true
       }
     }
   ],
@@ -296,6 +2117,513 @@
         "4": false
       },
       "note": "Took it late."
+    },
+    {
+      "id": 1700000000006,
+      "trackerId": 1705700000001,
+      "date": "11/24/2026",
+      "values": {
+        "1": 3
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000010,
+      "trackerId": 1705700000001,
+      "date": "11/23/2026",
+      "values": {
+        "1": 3
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000015,
+      "trackerId": 1705700000001,
+      "date": "11/22/2026",
+      "values": {
+        "1": 8
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000020,
+      "trackerId": 1705700000001,
+      "date": "11/21/2026",
+      "values": {
+        "1": 7
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000024,
+      "trackerId": 1705700000001,
+      "date": "11/20/2026",
+      "values": {
+        "1": 5
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000032,
+      "trackerId": 1705700000001,
+      "date": "11/18/2026",
+      "values": {
+        "1": 6
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000036,
+      "trackerId": 1705700000001,
+      "date": "11/17/2026",
+      "values": {
+        "1": 7
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000042,
+      "trackerId": 1705700000001,
+      "date": "11/16/2026",
+      "values": {
+        "1": 6
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000047,
+      "trackerId": 1705700000001,
+      "date": "11/15/2026",
+      "values": {
+        "1": 4
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000051,
+      "trackerId": 1705700000001,
+      "date": "11/14/2026",
+      "values": {
+        "1": 3
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000056,
+      "trackerId": 1705700000001,
+      "date": "11/13/2026",
+      "values": {
+        "1": 7
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000062,
+      "trackerId": 1705700000001,
+      "date": "11/12/2026",
+      "values": {
+        "1": 3
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000069,
+      "trackerId": 1705700000001,
+      "date": "11/10/2026",
+      "values": {
+        "1": 5
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000074,
+      "trackerId": 1705700000001,
+      "date": "11/9/2026",
+      "values": {
+        "1": 4
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000079,
+      "trackerId": 1705700000001,
+      "date": "11/8/2026",
+      "values": {
+        "1": 6
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000083,
+      "trackerId": 1705700000001,
+      "date": "11/7/2026",
+      "values": {
+        "1": 6
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000088,
+      "trackerId": 1705700000001,
+      "date": "11/6/2026",
+      "values": {
+        "1": 4
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000092,
+      "trackerId": 1705700000001,
+      "date": "11/5/2026",
+      "values": {
+        "1": 4
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000098,
+      "trackerId": 1705700000001,
+      "date": "11/4/2026",
+      "values": {
+        "1": 4
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000105,
+      "trackerId": 1705700000001,
+      "date": "11/2/2026",
+      "values": {
+        "1": 6
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000110,
+      "trackerId": 1705700000001,
+      "date": "11/1/2026",
+      "values": {
+        "1": 6
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000116,
+      "trackerId": 1705700000001,
+      "date": "10/31/2026",
+      "values": {
+        "1": 5
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000120,
+      "trackerId": 1705700000001,
+      "date": "10/30/2026",
+      "values": {
+        "1": 6
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000125,
+      "trackerId": 1705700000001,
+      "date": "10/29/2026",
+      "values": {
+        "1": 3
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000130,
+      "trackerId": 1705700000001,
+      "date": "10/28/2026",
+      "values": {
+        "1": 4
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000134,
+      "trackerId": 1705700000001,
+      "date": "10/27/2026",
+      "values": {
+        "1": 4
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000143,
+      "trackerId": 1705700000001,
+      "date": "10/25/2026",
+      "values": {
+        "1": 7
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000146,
+      "trackerId": 1705700000001,
+      "date": "10/24/2026",
+      "values": {
+        "1": 7
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000152,
+      "trackerId": 1705700000001,
+      "date": "10/23/2026",
+      "values": {
+        "1": 8
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000157,
+      "trackerId": 1705700000001,
+      "date": "10/22/2026",
+      "values": {
+        "1": 6
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000161,
+      "trackerId": 1705700000001,
+      "date": "10/21/2026",
+      "values": {
+        "1": 6
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000166,
+      "trackerId": 1705700000001,
+      "date": "10/20/2026",
+      "values": {
+        "1": 4
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000172,
+      "trackerId": 1705700000001,
+      "date": "10/19/2026",
+      "values": {
+        "1": 5
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000180,
+      "trackerId": 1705700000001,
+      "date": "10/17/2026",
+      "values": {
+        "1": 5
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000184,
+      "trackerId": 1705700000001,
+      "date": "10/16/2026",
+      "values": {
+        "1": 3
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000188,
+      "trackerId": 1705700000001,
+      "date": "10/15/2026",
+      "values": {
+        "1": 6
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000193,
+      "trackerId": 1705700000001,
+      "date": "10/14/2026",
+      "values": {
+        "1": 4
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000198,
+      "trackerId": 1705700000001,
+      "date": "10/13/2026",
+      "values": {
+        "1": 4
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000202,
+      "trackerId": 1705700000001,
+      "date": "10/12/2026",
+      "values": {
+        "1": 3
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000208,
+      "trackerId": 1705700000001,
+      "date": "10/11/2026",
+      "values": {
+        "1": 4
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000216,
+      "trackerId": 1705700000001,
+      "date": "10/9/2026",
+      "values": {
+        "1": 4
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000221,
+      "trackerId": 1705700000001,
+      "date": "10/8/2026",
+      "values": {
+        "1": 9
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000227,
+      "trackerId": 1705700000001,
+      "date": "10/7/2026",
+      "values": {
+        "1": 7
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000230,
+      "trackerId": 1705700000001,
+      "date": "10/6/2026",
+      "values": {
+        "1": 7
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000234,
+      "trackerId": 1705700000001,
+      "date": "10/5/2026",
+      "values": {
+        "1": 3
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000239,
+      "trackerId": 1705700000001,
+      "date": "10/4/2026",
+      "values": {
+        "1": 7
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000244,
+      "trackerId": 1705700000001,
+      "date": "10/3/2026",
+      "values": {
+        "1": 7
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000253,
+      "trackerId": 1705700000001,
+      "date": "10/1/2026",
+      "values": {
+        "1": 6
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000257,
+      "trackerId": 1705700000001,
+      "date": "9/30/2026",
+      "values": {
+        "1": 9
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000263,
+      "trackerId": 1705700000001,
+      "date": "9/29/2026",
+      "values": {
+        "1": 4
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000268,
+      "trackerId": 1705700000001,
+      "date": "9/28/2026",
+      "values": {
+        "1": 4
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000271,
+      "trackerId": 1705700000001,
+      "date": "9/27/2026",
+      "values": {
+        "1": 6
+      },
+      "note": ""
+    },
+    {
+      "id": 1700000000276,
+      "trackerId": 1705700000001,
+      "date": "9/26/2026",
+      "values": {
+        "1": 6
+      },
+      "note": ""
+    }
+  ],
+  "goals": [
+    {
+      "id": 1,
+      "tracker": "sleep",
+      "variable": "sleep.hours",
+      "comparator": "atLeast",
+      "target": 7
+    },
+    {
+      "id": 2,
+      "tracker": "exercise",
+      "variable": "exercise.minutes",
+      "comparator": "atLeast",
+      "target": 30
+    },
+    {
+      "id": 3,
+      "tracker": "nutrition",
+      "variable": "nutrition.calories",
+      "comparator": "atMost",
+      "target": 2400
+    },
+    {
+      "id": 4,
+      "tracker": "custom-1705700000001",
+      "variable": "custom-1705700000001.1",
+      "comparator": "atLeast",
+      "target": 6
     }
   ]
 }

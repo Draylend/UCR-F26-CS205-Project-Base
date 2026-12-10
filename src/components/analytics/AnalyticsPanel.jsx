@@ -1,0 +1,55 @@
+import { useState } from 'react'
+import { useHealthData } from '../../context/HealthDataContext'
+import { SECTIONS, analyticsOf, pageEntries } from '../../utils/variables'
+import TrendsSection from './TrendsSection'
+import GoalsSection from './GoalsSection'
+import HeatmapSection from './HeatmapSection'
+import CorrelationSection from './CorrelationSection'
+import PredictionSection from './PredictionSection'
+
+// trackerKey is 'mood', 'sleep', 'exercise', 'nutrition' or 'custom-<id>' (then tracker is its definition)
+function AnalyticsPanel({ trackerKey, tracker }) {
+  const { data, variables } = useHealthData()
+  const pageVars = variables.filter((variable) => variable.tracker === trackerKey)
+  const enabled = tracker ? analyticsOf(tracker) : null
+
+  // The heatmap needs a labeled scale; custom trackers can switch sections off in their editor
+  const sections = SECTIONS.filter((section) =>
+    (!enabled || enabled[section.id]) && (section.id !== 'heatmap' || pageVars.some((variable) => variable.scale))
+  )
+  const [selected, setSelected] = useState(sections[0]?.id)
+
+  if (sections.length === 0) return null
+  const active = sections.some((section) => section.id === selected) ? selected : sections[0].id
+
+  return (
+    <div className="bg-white rounded-lg shadow-lg p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h2 className="text-2xl font-semibold text-gray-800">Analytics</h2>
+        <div className="flex flex-wrap gap-2">
+          {sections.map((section) => (
+            <button
+              key={section.id}
+              onClick={() => setSelected(section.id)}
+              className={`px-3 py-1 rounded-lg text-sm font-medium border transition-colors ${
+                active === section.id
+                  ? 'bg-indigo-600 text-white border-indigo-600'
+                  : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'
+              }`}
+            >
+              {section.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {active === 'trends' && <TrendsSection pageVars={pageVars} />}
+      {active === 'goals' && <GoalsSection trackerKey={trackerKey} pageVars={pageVars} entries={pageEntries(data, trackerKey)} />}
+      {active === 'heatmap' && <HeatmapSection pageVars={pageVars.filter((variable) => variable.scale)} />}
+      {active === 'correlation' && <CorrelationSection pageVars={pageVars} />}
+      {active === 'prediction' && <PredictionSection pageVars={pageVars} />}
+    </div>
+  )
+}
+
+export default AnalyticsPanel

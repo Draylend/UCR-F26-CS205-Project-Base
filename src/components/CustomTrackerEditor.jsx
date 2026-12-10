@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { FIELD_TYPES } from '../utils/customTrackers'
+import { SECTIONS, analyticsOf, fieldDaily } from '../utils/variables'
 import { MOOD_LABELS, SLEEP_QUALITY_LABELS, AGREEMENT_LABELS, SATISFACTION_LABELS, FREQUENCY_LABELS, DIFFICULTY_LABELS } from '../utils/labels'
 
 const RESERVED_NAMES = ['dashboard', 'mood', 'sleep', 'exercise', 'nutrition', 'weight', 'history', 'data management']
@@ -8,7 +9,7 @@ const inputClass = 'mt-1 w-full border border-gray-300 rounded-lg px-2 py-1 focu
 const linkButton = 'text-sm font-medium px-2 py-1 rounded transition-colors whitespace-nowrap shrink-0'
 
 const nextId = (items) => Math.max(0, ...items.map(item => item.id)) + 1
-const blankField = (fields) => ({ id: nextId(fields), label: '', type: 'number', required: true, options: [] })
+const blankField = (fields) => ({ id: nextId(fields), label: '', type: 'number', required: true, options: [], daily: 'sum' })
 
 const SCALE_PRESETS = { 'Mood': MOOD_LABELS, 'Quality': SLEEP_QUALITY_LABELS, 'Agreement': AGREEMENT_LABELS, 'Satisfaction': SATISFACTION_LABELS, 'Frequency': FREQUENCY_LABELS, 'Difficulty': DIFFICULTY_LABELS }
 const hasOptions = (field) => field.type === 'dropdown' || field.type === 'scale'
@@ -18,11 +19,13 @@ const scaleOptions = (min, max, existing) =>
 
 // tracker = existing tracker to edit, or null to create a new one
 function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
-  const { data, addEntry, updateEntry, deleteCustomTracker } = useHealthData()
+  const { data, saveCustomTracker, deleteCustomTracker } = useHealthData()
   const entries = tracker ? data.customEntries.filter(entry => entry.trackerId === tracker.id) : []
   const [name, setName] = useState(tracker?.name ?? '')
   const [fields, setFields] = useState(tracker?.fields ?? [blankField([])])
-  const [graph, setGraph] = useState(tracker?.graph ?? { source: 'count', agg: 'sum', days: 7 })
+  // The Analytics panel draws the tracker's charts now. This summary setting is only kept for the dashboard's tracker graphs.
+  const graph = tracker?.graph ?? { source: 'count', agg: 'sum', days: 7 }
+  const [analytics, setAnalytics] = useState(analyticsOf(tracker ?? {}))
 
   // How many saved entries rely on a field / dropdown option (these are locked against deletion)
   const fieldUses = (fieldId) => entries.filter(entry => entry.values[fieldId] !== undefined).length
@@ -31,7 +34,6 @@ function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
 
   const plottable = fields.filter(field => ['number', 'scale', 'checkbox'].includes(field.type))
   const source = plottable.some(field => field.id === graph.source) ? graph.source : 'count'
-  const sourceType = plottable.find(field => field.id === source)?.type
 
   const updateField = (id, changes) => setFields(fs => fs.map(field => (field.id === id ? { ...field, ...changes } : field)))
 
@@ -39,7 +41,7 @@ function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
     let options = field.options
     if (type === 'scale') options = scaleOptions(1, 5, [])
     else if (field.type === 'scale') options = []
-    updateField(field.id, { type, options })
+    updateField(field.id, { type, options, daily: type === 'scale' ? 'avg' : 'sum' })
   }
   const setRange = (field, min, max) => updateField(field.id, { options: scaleOptions(min, max, field.options) })
   const applyPreset = (field, name) => updateField(field.id, {
@@ -74,13 +76,10 @@ function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
         options: hasOptions(field) ? field.options.map(option => ({ ...option, label: option.label.trim() })) : [],
       })),
       graph: { ...graph, source },
+      analytics,
     }
 
-    if (tracker) {
-      updateEntry('customTrackers', tracker.id, saved)
-    } else {
-      addEntry('customTrackers', saved)
-    }
+    saveCustomTracker(saved)
     onDone(saved.id)
   }
 
@@ -154,6 +153,16 @@ function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
                     onChange={(e) => updateField(field.id, { required: e.target.checked })}
                   />
                   Required
+                </label>
+              )}
+
+              {(field.type === 'number' || field.type === 'scale') && (
+                <label className="text-sm text-gray-600 block">
+                  In analytics, combine several entries in one day by
+                  <select value={fieldDaily(field)} onChange={(e) => updateField(field.id, { daily: e.target.value })} className={inputClass}>
+                    <option value="sum">Adding them up</option>
+                    <option value="avg">Averaging them</option>
+                  </select>
                 </label>
               )}
 
@@ -271,43 +280,26 @@ function CustomTrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
         + Add field
       </button>
 
-      <h3 className="text-lg font-semibold text-gray-800 mb-2">Graph</h3>
-      <div className="flex flex-col sm:flex-row gap-3 mb-6">
-        <label className="text-sm text-gray-600 sm:flex-1">
-          Time range
-          <select value={graph.days} onChange={(e) => setGraph({ ...graph, days: Number(e.target.value) })} className={inputClass}>
-            <option value={7}>Last 7 days</option>
-            <option value={30}>Last 30 days</option>
-          </select>
-        </label>
-        <label className="text-sm text-gray-600 sm:flex-[2]">
-          Plot
-          <select
-            value={source}
-            onChange={(e) => {
-              const picked = plottable.find(field => field.id === Number(e.target.value))
-              // Averaging suits ratings; adding them up doesn't
-              setGraph({ ...graph, source: picked ? picked.id : 'count', agg: picked?.type === 'scale' ? 'avg' : graph.agg })
-            }}
-            className={inputClass}
-          >
-            <option value="count">Entries per day</option>
-            {plottable.map((field) => (
-              <option key={field.id} value={field.id}>
-                {(field.label || '(unnamed field)') + (field.type === 'checkbox' ? ' (times Yes)' : '')}
-              </option>
-            ))}
-          </select>
-        </label>
-        {(sourceType === 'number' || sourceType === 'scale') && (
-          <label className="text-sm text-gray-600 sm:flex-1">
-            Each day show
-            <select value={graph.agg} onChange={(e) => setGraph({ ...graph, agg: e.target.value })} className={inputClass}>
-              <option value="sum">Total</option>
-              <option value="avg">Average</option>
-            </select>
-          </label>
-        )}
+      <h3 className="text-lg font-semibold text-gray-800 mb-1">Analytics</h3>
+      <p className="text-sm text-gray-600 mb-2">Choose which analytics appear on this tracker&apos;s page.</p>
+      <div className="space-y-2 mb-6">
+        {SECTIONS.map((section) => {
+          const blocked = section.id === 'heatmap' && !fields.some(field => field.type === 'scale')
+          return (
+            <label key={section.id} className={`flex items-start gap-2 text-sm ${blocked ? 'text-gray-400' : 'text-gray-700'}`}>
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={analytics[section.id] && !blocked}
+                disabled={blocked}
+                onChange={(e) => setAnalytics({ ...analytics, [section.id]: e.target.checked })}
+              />
+              <span>
+                <span className="font-medium">{section.label}</span> – {blocked ? 'Needs a Labeled scale field' : section.hint}
+              </span>
+            </label>
+          )
+        })}
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
