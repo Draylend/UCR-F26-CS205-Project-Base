@@ -4,7 +4,7 @@ import { useHealthData } from '../context/HealthDataContext'
 import { getTodayFormatted } from '../utils/helpers'
 
 function DailyGraph() {
-  const { moodEntries } = useHealthData()
+  const { moodEntries } = useHealthData().data
 
   const dailyData = useMemo(() => {
     const todayStr = getTodayFormatted()

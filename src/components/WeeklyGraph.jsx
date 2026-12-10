@@ -3,7 +3,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { useHealthData } from '../context/HealthDataContext'
 
 function WeeklyGraph() {
-  const { moodEntries } = useHealthData()
+  const { moodEntries } = useHealthData().data
 
   const weeklyData = useMemo(() => {
     const days = []

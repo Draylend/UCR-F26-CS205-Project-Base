@@ -5,21 +5,297 @@
       "mood": 3,
       "timestamp": "2024-01-15T07:00:00.000Z",
       "time": "7:00 AM",
-      "date": "1/15/2024"
+      "date": "11/27/2026",
+      "note": ""
     },
     {
       "id": 1705334400000,
       "mood": 4,
       "timestamp": "2024-01-15T12:00:00.000Z",
       "time": "12:00 PM",
-      "date": "1/15/2024"
+      "date": "11/27/2026",
+      "note": "Great lunch with friends, felt energized."
     },
     {
       "id": 1705352400000,
       "mood": 5,
       "timestamp": "2024-01-15T18:00:00.000Z",
       "time": "6:00 PM",
-      "date": "1/15/2024"
+      "date": "11/27/2026",
+      "note": ""
+    }
+  ],
+  "sleepEntries": [
+    {
+      "id": 1705219200000,
+      "date": "11/26/2026",
+      "bedtime": "23:30",
+      "wakeTime": "07:00",
+      "hours": 7.5,
+      "quality": 4,
+      "note": ""
+    },
+    {
+      "id": 1705305600000,
+      "date": "11/27/2026",
+      "bedtime": "00:15",
+      "wakeTime": "06:45",
+      "hours": 6.5,
+      "quality": 2,
+      "note": "Woke up twice during the night."
+    }
+  ],
+  "exerciseEntries": [
+    {
+      "id": 1705400000001,
+      "date": "11/25/2026",
+      "type": "Strength training",
+      "duration": 45,
+      "calories": 280,
+      "note": ""
+    },
+    {
+      "id": 1705400000002,
+      "date": "11/27/2026",
+      "type": "Running",
+      "duration": 30,
+      "calories": 320,
+      "note": "Easy pace along the river trail."
+    }
+  ],
+  "nutritionEntries": [
+    {
+      "id": 1705500000001,
+      "date": "11/26/2026",
+      "time": "08:00",
+      "meal": "Oatmeal with berries",
+      "calories": 350,
+      "note": ""
+    },
+    {
+      "id": 1705500000002,
+      "date": "11/26/2026",
+      "time": "19:00",
+      "meal": "Salmon and rice",
+      "calories": 650,
+      "note": ""
+    },
+    {
+      "id": 1705500000003,
+      "date": "11/27/2026",
+      "time": "08:15",
+      "meal": "Eggs and toast",
+      "calories": 400,
+      "note": ""
+    },
+    {
+      "id": 1705500000004,
+      "date": "11/27/2026",
+      "time": "12:30",
+      "meal": "Chicken salad",
+      "calories": 480,
+      "note": "Ate out with friends."
+    },
+    {
+      "id": 1705500000005,
+      "date": "11/27/2026",
+      "time": "19:30",
+      "meal": "Pasta",
+      "calories": 720,
+      "note": ""
+    }
+  ],
+  "weightEntries": [
+    {
+      "id": 1705600000001,
+      "date": "11/22/2026",
+      "weight": 166.2,
+      "note": ""
+    },
+    {
+      "id": 1705600000002,
+      "date": "11/24/2026",
+      "weight": 165.8,
+      "note": ""
+    },
+    {
+      "id": 1705600000003,
+      "date": "11/26/2026",
+      "weight": 165.4,
+      "note": ""
+    },
+    {
+      "id": 1705600000004,
+      "date": "11/27/2026",
+      "weight": 165.0,
+      "note": "After the run."
+    }
+  ],
+  "customTrackers": [
+    {
+      "id": 1705700000001,
+      "name": "Water",
+      "fields": [
+        {
+          "id": 1,
+          "label": "Glasses",
+          "type": "number",
+          "required": true,
+          "options": []
+        },
+        {
+          "id": 2,
+          "label": "Source",
+          "type": "dropdown",
+          "required": false,
+          "options": [
+            {
+              "id": 1,
+              "label": "Tap"
+            },
+            {
+              "id": 2,
+              "label": "Bottled"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "label": "Thirst",
+          "type": "scale",
+          "required": false,
+          "options": [
+            {
+              "id": 0,
+              "label": "None"
+            },
+            {
+              "id": 1,
+              "label": "Mild"
+            },
+            {
+              "id": 2,
+              "label": "Moderate"
+            },
+            {
+              "id": 3,
+              "label": "Strong"
+            }
+          ]
+        }
+      ],
+      "graph": {
+        "source": 1,
+        "agg": "sum",
+        "days": 7
+      }
+    },
+    {
+      "id": 1705700000002,
+      "name": "Medication",
+      "fields": [
+        {
+          "id": 1,
+          "label": "Medication",
+          "type": "dropdown",
+          "required": true,
+          "options": [
+            {
+              "id": 1,
+              "label": "Vitamin D"
+            },
+            {
+              "id": 2,
+              "label": "Ibuprofen"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "label": "Dose (mg)",
+          "type": "number",
+          "required": false,
+          "options": []
+        },
+        {
+          "id": 3,
+          "label": "Time taken",
+          "type": "time",
+          "required": false,
+          "options": []
+        },
+        {
+          "id": 4,
+          "label": "Taken on schedule",
+          "type": "checkbox",
+          "required": false,
+          "options": []
+        }
+      ],
+      "graph": {
+        "source": 4,
+        "agg": "sum",
+        "days": 30
+      }
+    }
+  ],
+  "customEntries": [
+    {
+      "id": 1705800000001,
+      "trackerId": 1705700000001,
+      "date": "11/25/2026",
+      "values": {
+        "1": 6,
+        "2": 1,
+        "3": 1
+      },
+      "note": ""
+    },
+    {
+      "id": 1705800000002,
+      "trackerId": 1705700000001,
+      "date": "11/26/2026",
+      "values": {
+        "1": 8,
+        "2": 1,
+        "3": 0
+      },
+      "note": ""
+    },
+    {
+      "id": 1705800000003,
+      "trackerId": 1705700000001,
+      "date": "11/27/2026",
+      "values": {
+        "1": 5,
+        "2": 2,
+        "3": 3
+      },
+      "note": "Busy day, forgot to refill my bottle."
+    },
+    {
+      "id": 1705800000004,
+      "trackerId": 1705700000002,
+      "date": "11/26/2026",
+      "values": {
+        "1": 1,
+        "2": 1000,
+        "3": "08:00",
+        "4": true
+      },
+      "note": ""
+    },
+    {
+      "id": 1705800000005,
+      "trackerId": 1705700000002,
+      "date": "11/27/2026",
+      "values": {
+        "1": 1,
+        "2": 1000,
+        "3": "09:30",
+        "4": false
+      },
+      "note": "Took it late."
     }
   ]
 }

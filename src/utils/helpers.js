@@ -2,3 +2,38 @@ export function getTodayFormatted() {
   const today = new Date()
   return today.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' })
 }
+
+// "2024-01-16" (from <input type="date">) -> "1/16/2024", matching entry.date elsewhere
+export function formatInputDate(yyyyMmDd) {
+  const [y, m, d] = yyyyMmDd.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' })
+}
+
+// "23:30" -> "11:30 PM"
+export function formatClock(hhmm) {
+  const [h, m] = hhmm.split(':').map(Number)
+  return new Date(2000, 0, 1, h, m).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+}
+
+// Last n days ending today, oldest first
+export function getLastNDays(n) {
+  const today = new Date()
+  return Array.from({ length: n }, (_, i) => {
+    const date = new Date(today)
+    date.setDate(date.getDate() - (n - 1 - i))
+    return {
+      dateStr: date.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' }),
+      dayName: date.toLocaleDateString('en-US', { weekday: 'short' }),
+    }
+  })
+}
+
+// Sort comparator: most recent night first (entries can be backfilled, so don't rely on id)
+export function byDateDesc(a, b) {
+  return new Date(b.date) - new Date(a.date) || b.id - a.id
+}
+
+// Today as "YYYY-MM-DD", the format <input type="date"> uses
+export function getTodayInput() {
+  return new Date().toLocaleDateString('en-CA')
+}
