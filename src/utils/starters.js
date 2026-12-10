@@ -1,5 +1,6 @@
 import { MOOD_LABELS, SLEEP_QUALITY_LABELS } from './labels'
 import { newId } from './ids'
+import { defaultUnit } from './units'
 
 const options = (labels) => Object.entries(labels).map(([id, label]) => ({ id: Number(id), label }))
 const listOptions = (names) => names.map((label, i) => ({ id: i + 1, label }))
@@ -10,6 +11,8 @@ const ALL_ANALYTICS = { trends: true, goals: true, heatmap: true, correlation: t
 export const STARTERS = {
   mood: {
     name: 'Mood',
+    icon: '😊',
+    color: '#f59e0b',
     description: "Select how you're feeling and save it.",
     fields: [
       { id: 1, label: 'Mood', type: 'scale', required: true, options: options(MOOD_LABELS), daily: 'avg' },
@@ -19,6 +22,8 @@ export const STARTERS = {
   },
   sleep: {
     name: 'Sleep',
+    icon: '😴',
+    color: '#6366f1',
     description: 'Log when you fell asleep and woke up, then rate how well you slept.',
     dateLabel: 'Woke up on',
     fields: [
@@ -31,30 +36,36 @@ export const STARTERS = {
   },
   exercise: {
     name: 'Exercise',
+    icon: '🏃',
+    color: '#22c55e',
     description: 'Log a workout with its type, duration, and calories burned.',
     fields: [
       { id: 1, label: 'Workout type', type: 'dropdown', required: true, options: listOptions(['Running', 'Walking', 'Cycling', 'Swimming', 'Strength training', 'Yoga', 'HIIT']) },
-      { id: 2, label: 'Duration', type: 'number', unit: 'min', required: true, options: [], daily: 'sum' },
-      { id: 3, label: 'Calories burned', type: 'number', unit: 'kcal', required: true, options: [], daily: 'sum' },
+      { id: 2, label: 'Duration', type: 'number', kind: 'duration', unit: 'min', required: true, options: [], daily: 'sum' },
+      { id: 3, label: 'Calories burned', type: 'number', kind: 'energy', unit: 'kcal', required: true, options: [], daily: 'sum' },
     ],
     graph: { source: 3, agg: 'sum', days: 7 },
   },
   nutrition: {
     name: 'Nutrition',
+    icon: '🍎',
+    color: '#ef4444',
     description: 'Log what you ate, when you ate it, and its calories.',
     fields: [
       { id: 1, label: 'Meal', type: 'text', required: true, options: [] },
       { id: 2, label: 'Time', type: 'time', required: true, options: [], default: 'now' },
-      { id: 3, label: 'Calories', type: 'number', unit: 'kcal', required: true, options: [], daily: 'sum' },
+      { id: 3, label: 'Calories', type: 'number', kind: 'energy', unit: 'kcal', required: true, options: [], daily: 'sum' },
     ],
     graph: { source: 3, agg: 'sum', days: 7 },
   },
   weight: {
     name: 'Weight',
+    icon: '⚖️',
+    color: '#14b8a6',
     description: "Log your weigh-in. Logging again on the same day replaces the earlier weigh-in.",
     oncePerDay: true,
     fields: [
-      { id: 1, label: 'Weight', type: 'number', unit: 'lbs', required: true, options: [], daily: 'last' },
+      { id: 1, label: 'Weight', type: 'number', kind: 'weight', unit: 'lbs', required: true, options: [], daily: 'last' },
     ],
     graph: { source: 1, agg: 'avg', days: 30 },
   },
@@ -62,19 +73,21 @@ export const STARTERS = {
 
 export const STARTER_KEYS = Object.keys(STARTERS)
 
-export function createStarter(key, id) {
+// `units` is the person's preferred system; it decides whether weight starts in lbs or kg
+export function createStarter(key, id, units = 'imperial') {
   const { fields, graph, ...rest } = STARTERS[key]
+  const unitFor = (field) => (field.kind && field.kind !== 'energy' && field.kind !== 'duration' ? defaultUnit(field.kind, units) : field.unit)
   return {
     id,
     createdAt: new Date().toISOString(),
     starter: key,
     ...rest,
-    fields: fields.map(field => ({ ...field, options: field.options.map(option => ({ ...option })) })),
+    fields: fields.map(field => ({ ...field, ...(field.unit ? { unit: unitFor(field) } : {}), options: field.options.map(option => ({ ...option })) })),
     graph: { ...graph },
     analytics: { ...ALL_ANALYTICS },
   }
 }
 
-export function starterTrackers(keys = STARTER_KEYS) {
-  return keys.map((key) => createStarter(key, newId()))
+export function starterTrackers(keys = STARTER_KEYS, units = 'imperial') {
+  return keys.map((key) => createStarter(key, newId(), units))
 }

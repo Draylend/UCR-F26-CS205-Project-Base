@@ -123,6 +123,37 @@ function AppearanceSection() {
   )
 }
 
+function UnitsSection() {
+  const { user, saveUnits } = useAuth()
+  const units = user?.user_metadata?.units ?? 'imperial'
+  const [result, setResult] = useState(null)
+
+  const choose = async (next) => {
+    const { error } = await saveUnits(next)
+    setResult(error ? { error } : { ok: 'Saved.' })
+  }
+
+  return (
+    <Section title="Units" description="Weight, distance and other measurements start in this system when you add a new field or tracker. Each number field's unit can still be changed in the tracker editor, which converts the values you already recorded.">
+      <div role="radiogroup" aria-label="Preferred units" className="inline-flex rounded-lg border border-gray-300 overflow-hidden">
+        {[['imperial', 'Imperial (lbs, mi, °F)'], ['metric', 'Metric (kg, km, °C)']].map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={units === id}
+            onClick={() => choose(id)}
+            className={`px-4 py-2 text-sm font-medium ${units === id ? 'bg-indigo-600 text-white' : 'text-gray-700 hover:bg-gray-50'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <Message result={result} />
+    </Section>
+  )
+}
+
 function PasswordSection() {
   const { changePassword } = useAuth()
   const [password, setPassword] = useState('')
@@ -202,6 +233,7 @@ function AccountPage({ onBack }) {
       </div>
       <ProfileSection />
       <AppearanceSection />
+      <UnitsSection />
       <PasswordSection />
       <EmailSection />
     </div>

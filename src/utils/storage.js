@@ -18,7 +18,7 @@ export const EMPTY_DATA = {
 }
 
 // What a brand new account starts with: the starter trackers and no entries
-export const defaultData = () => ({ ...EMPTY_DATA, trackers: starterTrackers() })
+export const defaultData = (units = 'imperial') => ({ ...EMPTY_DATA, trackers: starterTrackers(undefined, units) })
 
 // What this browser has stored for the account, or null when nothing is stored
 export function loadStored(userId) {

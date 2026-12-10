@@ -6,10 +6,13 @@ import { createFile, openFile, writeFile, readFile } from '../utils/fileOperatio
 import { buildVariables, pruneGoals } from '../utils/variables'
 import { STARTERS, createStarter } from '../utils/starters'
 import { newId, createdMs } from '../utils/ids'
+import { convertFieldData } from '../utils/units'
+import { useAuth } from './AuthContext'
 
 const HealthDataContext = createContext()
 
 export function HealthDataProvider({ children, userId }) {
+  const units = useAuth().user?.user_metadata?.units ?? 'imperial' // new starter trackers use this system
   const [data, setData] = useState(EMPTY_DATA)
   const [isLoaded, setIsLoaded] = useState(false)
   const [fileHandle, setFileHandle] = useState(null)
@@ -81,11 +84,11 @@ export function HealthDataProvider({ children, userId }) {
       }
       // A new account: the starter trackers are created in the cloud right away
       syncedRef.current = EMPTY_DATA
-      return defaultData()
+      return defaultData(units)
     } catch (error) {
       if (isCancelled()) return null
       setSync(failure(error))
-      return local ?? defaultData() // work from this browser's copy until the server is back
+      return local ?? defaultData(units) // work from this browser's copy until the server is back
     }
   }
 
@@ -271,13 +274,18 @@ export function HealthDataProvider({ children, userId }) {
   const restoreStarters = (keys) => {
     setData(d => {
       const missing = keys.filter(key => key in STARTERS && !d.trackers.some(t => t.starter === key))
-      return { ...d, trackers: [...d.trackers, ...missing.map((key) => createStarter(key, newId()))] }
+      return { ...d, trackers: [...d.trackers, ...missing.map((key) => createStarter(key, newId(), units))] }
     })
+  }
+
+  // Converts everything recorded in one field (and goals on it) to another unit
+  const changeFieldUnit = (trackerId, fieldId, kind, from, to) => {
+    setData(d => convertFieldData(d, trackerId, fieldId, kind, from, to))
   }
 
   // Back to a fresh account: the starter trackers and nothing logged
   const clearData = () => {
-    setData(defaultData())
+    setData(defaultData(units))
   }
 
   // Called at log out. Once everything is in the cloud this browser's copy is removed, so notes don't stay behind on a shared computer
@@ -310,6 +318,7 @@ export function HealthDataProvider({ children, userId }) {
         updateEntry,
         addTrackerEntry,
         saveTracker,
+        changeFieldUnit,
         deleteTracker,
         restoreStarters,
         clearData,

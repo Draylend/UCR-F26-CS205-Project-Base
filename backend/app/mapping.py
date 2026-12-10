@@ -4,7 +4,7 @@ from datetime import date, datetime, timezone
 from .crypto import NoteCipher
 
 # Tracker properties the app has that the database keeps together in the `settings` jsonb column
-SETTINGS_KEYS = ("description", "dateLabel", "oncePerDay", "graph", "analytics")
+SETTINGS_KEYS = ("description", "dateLabel", "oncePerDay", "graph", "analytics", "icon", "color")
 
 
 def app_date_to_iso(value: str) -> str:

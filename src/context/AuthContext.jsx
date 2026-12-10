@@ -69,6 +69,11 @@ export function AuthProvider({ children }) {
     if (error) console.error('Could not save the theme to your account:', error.message)
   }
 
+  const saveUnits = async (units) => {
+    const { error } = await supabase.auth.updateUser({ data: { units } })
+    return { error: error ? friendly(error) : null }
+  }
+
   const changePassword = async (password) => {
     const { error } = await supabase.auth.updateUser({ password })
     return { error: error ? friendly(error) : null }
@@ -101,6 +106,7 @@ export function AuthProvider({ children }) {
         setNewPassword,
         updateProfile,
         saveTheme,
+        saveUnits,
         changePassword,
         changeEmail,
       }}

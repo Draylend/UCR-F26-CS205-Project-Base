@@ -102,6 +102,8 @@ export function getGraph(tracker, entries) {
 export function isValidTracker(tracker) {
   return typeof tracker?.name === 'string'
     && tracker.id !== undefined
+    && (tracker.icon === undefined || (typeof tracker.icon === 'string' && tracker.icon.length <= 16))
+    && (tracker.color === undefined || /^#[0-9a-f]{6}$/i.test(tracker.color))
     && (tracker.graph === undefined || [7, 30].includes(tracker.graph.days))
     && Array.isArray(tracker.fields)
     && tracker.fields.every(f => f?.id !== undefined && typeof f.label === 'string' && f.type in FIELD_TYPES && Array.isArray(f.options))

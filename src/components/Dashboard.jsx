@@ -2,10 +2,12 @@ import { useHealthData } from '../context/HealthDataContext'
 import { byDateDesc } from '../utils/helpers'
 import { getGraph } from '../utils/trackers'
 import TrackerGraph from './TrackerGraph'
+import TrackerName from './TrackerName'
+import { trackerColor } from '../utils/appearance'
 
-function SummaryCard({ title, value, detail }) {
+function SummaryCard({ title, value, detail, color }) {
   return (
-    <div className="bg-white rounded-lg shadow-lg p-4">
+    <div className="bg-white rounded-lg shadow-lg p-4 border-t-4" style={{ borderTopColor: color }}>
       <p className="text-sm text-gray-500">{title}</p>
       <p className="text-2xl font-semibold text-indigo-700 mt-1">{value}</p>
       <p className="text-xs text-gray-500 mt-1">{detail}</p>
@@ -34,7 +36,8 @@ function Dashboard() {
           return (
             <SummaryCard
               key={tracker.id}
-              title={tracker.name}
+              title={<TrackerName tracker={tracker} />}
+              color={trackerColor(tracker)}
               value={summary}
               detail={`${what} • last ${days} days • ${last ? `last logged ${last.date}` : 'nothing logged yet'}`}
             />

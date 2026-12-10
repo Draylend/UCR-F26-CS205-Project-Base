@@ -1,3 +1,4 @@
+import TrackerName from './TrackerName'
 import { useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import EntryRow from './EntryRow'
@@ -27,7 +28,7 @@ function HistoryView() {
   return (
     <div className="bg-white rounded-lg shadow-lg p-6">
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
-        <h2 className="text-2xl font-semibold text-gray-800">{tracker.name} History</h2>
+        <h2 className="text-2xl font-semibold text-gray-800"><TrackerName tracker={tracker} /> History</h2>
         <div className="flex flex-wrap gap-2">
           {data.trackers.map((t) => (
             <button
@@ -39,7 +40,7 @@ function HistoryView() {
                   : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'
               }`}
             >
-              {t.name}
+              <TrackerName tracker={t} />
             </button>
           ))}
         </div>

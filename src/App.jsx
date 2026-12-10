@@ -9,6 +9,7 @@ import RestoreStarters from './components/RestoreStarters'
 import HistoryView from './components/HistoryView'
 import FileManager from './components/FileManager'
 import AccountPage from './components/AccountPage'
+import TrackerName from './components/TrackerName'
 import { ThemeProvider } from './context/ThemeContext'
 import { SyncStatus, MigrationBanner } from './components/SyncStatus'
 
@@ -27,7 +28,7 @@ function AppContent() {
   const [showAccount, setShowAccount] = useState(false)
   const displayName = user?.user_metadata?.name || user?.email
 
-  const trackerTabs = trackers.map((tracker) => ({ id: `tracker-${tracker.id}`, label: tracker.name }))
+  const trackerTabs = trackers.map((tracker) => ({ id: `tracker-${tracker.id}`, label: <TrackerName tracker={tracker} />, color: tracker.color }))
   const activeTracker = trackers.find((tracker) => `tracker-${tracker.id}` === activeTab)
 
   // Changes that never reached the cloud stay in this browser, so ask before leaving them behind
@@ -45,6 +46,7 @@ function AppContent() {
     <button
       key={t.id}
       onClick={() => setActiveTab(t.id)}
+      style={t.color && activeTab === t.id ? { borderColor: t.color } : undefined}
       className={`py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${className} ${
         activeTab === t.id
           ? 'border-indigo-500 text-indigo-600'

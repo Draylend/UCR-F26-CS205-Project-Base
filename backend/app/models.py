@@ -27,6 +27,8 @@ class TrackerIn(_Base):
     name: str = Field(min_length=1, max_length=100)
     starter: str | None = Field(default=None, max_length=50)
     description: str | None = Field(default=None, max_length=1000)
+    icon: str | None = Field(default=None, max_length=16)
+    color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
     dateLabel: str | None = Field(default=None, max_length=100)
     oncePerDay: bool | None = None
     fields: list[dict[str, Any]] = Field(default_factory=list, max_length=100)

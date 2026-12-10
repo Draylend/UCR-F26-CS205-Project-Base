@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { formatDate } from '../../utils/helpers'
 import { VariableSelect, Stat, round } from './shared'
+import { colorRamp, isColor } from '../../utils/appearance'
 
 // Index 0 means no entry; 1 to 5 run from the lowest to the highest number on the scale
-const COLORS = ['#ebedf0', '#c6f6d5', '#86efac', '#4ade80', '#16a34a', '#14532d']
+const DEFAULT_COLORS = ['#ebedf0', '#c6f6d5', '#86efac', '#4ade80', '#16a34a', '#14532d']
 const WEEKDAYS = ['', 'Mon', '', 'Wed', '', 'Fri', '']
 const CELL = 12
 const GAP = 3
@@ -16,6 +17,7 @@ function HeatmapSection({ pageVars }) {
 
   const variable = pageVars.find((v) => v.key === variableKey) ?? pageVars[0]
   const { min, max, labels } = variable.scale
+  const COLORS = isColor(variable.color) ? [DEFAULT_COLORS[0], ...colorRamp(variable.color)] : DEFAULT_COLORS
   const levelOf = (value) => 1 + Math.round(((value - min) / (max - min)) * 4)
   const earliestYear = Math.min(thisYear, ...[...variable.values.keys()].map((date) => new Date(date).getFullYear()))
 

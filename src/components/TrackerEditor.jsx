@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
+import { useAuth } from '../context/AuthContext'
 import { FIELD_TYPES, DEFAULT_GRAPH } from '../utils/trackers'
 import { SECTIONS, analyticsOf, fieldDaily } from '../utils/variables'
 import { newId } from '../utils/ids'
+import { KINDS, KIND_IDS, hasUnitList, defaultUnit, kindOf, canonicalUnit } from '../utils/units'
+import { EMOJIS, TRACKER_COLORS, isColor } from '../utils/appearance'
 import { MOOD_LABELS, SLEEP_QUALITY_LABELS, AGREEMENT_LABELS, SATISFACTION_LABELS, FREQUENCY_LABELS, DIFFICULTY_LABELS } from '../utils/labels'
 
 const RESERVED_NAMES = ['dashboard', 'history', 'data management']
@@ -20,14 +23,17 @@ const scaleOptions = (min, max, existing) =>
 
 // Only keep the settings that belong to the field's type
 function cleanField(field) {
-  const { unit, allowNegative, default: startsAs, from, to, ...rest } = field
+  const { unit, kind, allowNegative, default: startsAs, from, to, ...rest } = field
+  const numberKind = field.type === 'number' ? kindOf(field) : undefined
+  const cleanUnit = numberKind && hasUnitList(numberKind) ? (canonicalUnit(numberKind, unit) ?? defaultUnit(numberKind)) : unit?.trim()
   return {
     ...rest,
     label: field.label.trim(),
     required: field.type === 'checkbox' || field.type === 'duration' ? false : field.required,
     options: hasOptions(field) ? field.options.map(option => ({ ...option, label: option.label.trim() })) : [],
-    ...(field.type === 'number' && unit?.trim() ? { unit: unit.trim() } : {}),
-    ...(field.type === 'number' && allowNegative ? { allowNegative: true } : {}),
+    ...(numberKind ? { kind: numberKind } : {}),
+    ...(numberKind && numberKind !== 'count' && cleanUnit ? { unit: cleanUnit } : {}),
+    ...(numberKind && numberKind !== 'count' && allowNegative ? { allowNegative: true } : {}),
     ...(field.type === 'time' && startsAs ? { default: startsAs } : {}),
     ...(field.type === 'duration' ? { from, to } : {}),
   }
@@ -35,9 +41,15 @@ function cleanField(field) {
 
 // tracker = existing tracker to edit, or null to create a new one
 function TrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
-  const { data, saveTracker, deleteTracker } = useHealthData()
+  const { data, saveTracker, deleteTracker, changeFieldUnit } = useHealthData()
+  const { user } = useAuth()
+  const system = user?.user_metadata?.units ?? 'imperial'
   const entries = tracker ? data.entries.filter(entry => entry.trackerId === tracker.id) : []
   const [name, setName] = useState(tracker?.name ?? '')
+  const [icon, setIcon] = useState(tracker?.icon ?? '')
+  const [color, setColor] = useState(tracker?.color ?? '')
+  const [showEmojis, setShowEmojis] = useState(false)
+  const [dragFrom, setDragFrom] = useState(null)
   const [dateLabel, setDateLabel] = useState(tracker?.dateLabel ?? '')
   const [oncePerDay, setOncePerDay] = useState(Boolean(tracker?.oncePerDay))
   const [fields, setFields] = useState(tracker?.fields ?? [blankField([])])
@@ -58,6 +70,21 @@ function TrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
 
   const updateField = (id, changes) => setFields(fs => fs.map(field => (field.id === id ? { ...field, ...changes } : field)))
 
+  // Fields keep their ids when moved, so recorded entries still line up
+  const moveField = (from, to) => setFields(fs => {
+    if (to < 0 || to >= fs.length || from === to) return fs
+    const next = [...fs]
+    next.splice(to, 0, next.splice(from, 1)[0])
+    return next
+  })
+
+  // Picking a type of number sets a sensible unit for it
+  const changeKind = (field, kind) => updateField(field.id, {
+    kind,
+    unit: hasUnitList(kind) ? defaultUnit(kind, system) : '',
+    ...(kind === 'count' ? { allowNegative: false } : {}),
+  })
+
   const changeType = (field, type) => {
     let options = field.options
     if (type === 'scale') options = scaleOptions(1, 5, [])
@@ -65,6 +92,7 @@ function TrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
     const times = fields.filter(f => f.type === 'time')
     updateField(field.id, {
       type, options, daily: type === 'scale' ? 'avg' : 'sum',
+      ...(type === 'number' && !field.kind ? { kind: 'other' } : {}),
       ...(type === 'duration' ? { from: times[0]?.id, to: times[1]?.id, required: false } : {}),
     })
   }
@@ -80,6 +108,7 @@ function TrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
     [!name.trim(), 'Give your tracker a name.'],
     [RESERVED_NAMES.includes(name.trim().toLowerCase()), 'That name is used by a built-in tab. Pick another.'],
     [data.trackers.some(t => t.id !== tracker?.id && t.name.toLowerCase() === name.trim().toLowerCase()), 'Another tracker already has that name.'],
+    [icon.length > 16, 'The icon is too long. Pick one emoji.'],
     [fields.length === 0, 'Add at least one field.'],
     [labels.includes(''), 'Every field needs a name.'],
     [new Set(labels).size < labels.length, 'Field names must be unique.'],
@@ -92,11 +121,28 @@ function TrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
   const handleSave = () => {
     if (error) return
 
+    // A changed unit also converts what was already recorded in it (after asking)
+    const conversions = tracker ? fields.flatMap((field) => {
+      const before = tracker.fields.find(f => f.id === field.id)
+      if (!before || field.type !== 'number' || before.type !== 'number') return []
+      const kind = kindOf(before)
+      const from = canonicalUnit(kind, before.unit)
+      const to = canonicalUnit(kindOf(field), field.unit)
+      return kind === kindOf(field) && from && to && from !== to && fieldUses(field.id) > 0 ? [{ field, kind, from, to }] : []
+    }) : []
+    if (conversions.length > 0) {
+      const lines = conversions.map(({ field, from, to }) => `${field.label}: ${from} to ${to} (${fieldUses(field.id)} values)`).join('\n')
+      if (!window.confirm(`Convert recorded values to the new unit?\n\n${lines}\n\nValues are rounded to a few decimals, and goals on these fields convert too.`)) return
+      conversions.forEach(({ field, kind, from, to }) => changeFieldUnit(tracker.id, field.id, kind, from, to))
+    }
+
     const saved = {
       ...tracker, // keeps what this screen doesn't edit, like which starter tracker it was
       id: tracker?.id ?? newId(),
       createdAt: tracker?.createdAt ?? new Date().toISOString(),
       name: name.trim(),
+      icon: icon.trim() || undefined,
+      color: isColor(color) ? color : undefined,
       dateLabel: dateLabel.trim() || undefined,
       oncePerDay,
       fields: fields.map(cleanField),
@@ -138,6 +184,73 @@ function TrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
         />
       </label>
 
+      <div className="mb-6 space-y-3">
+        <div>
+          <p className="text-sm text-gray-600">Icon (optional)</p>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowEmojis(!showEmojis)}
+              aria-expanded={showEmojis}
+              aria-label="Choose an icon"
+              className="h-10 w-10 text-xl rounded-lg border border-gray-300 hover:bg-gray-50 flex items-center justify-center"
+            >
+              {icon || '＋'}
+            </button>
+            <input
+              type="text"
+              value={icon}
+              maxLength={16}
+              onChange={(e) => setIcon(e.target.value)}
+              aria-label="Icon text"
+              placeholder="Paste any emoji"
+              className="w-40 border border-gray-300 rounded-lg px-2 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            />
+            {icon && <button type="button" onClick={() => setIcon('')} className={`${linkButton} text-gray-600 hover:bg-gray-100`}>Remove icon</button>}
+          </div>
+          {showEmojis && (
+            <div className="mt-2 flex flex-wrap gap-1 max-w-md border border-gray-200 rounded-lg p-2" role="listbox" aria-label="Icons">
+              {EMOJIS.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  role="option"
+                  aria-selected={icon === emoji}
+                  onClick={() => { setIcon(emoji); setShowEmojis(false) }}
+                  className={`h-9 w-9 text-xl rounded hover:bg-gray-100 ${icon === emoji ? 'bg-indigo-50 ring-2 ring-indigo-300' : ''}`}
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div>
+          <p className="text-sm text-gray-600">Graph color (optional)</p>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            {TRACKER_COLORS.map((swatch) => (
+              <button
+                key={swatch}
+                type="button"
+                aria-label={`Color ${swatch}`}
+                aria-pressed={color.toLowerCase() === swatch}
+                onClick={() => setColor(swatch)}
+                className={`h-7 w-7 rounded-full border-2 ${color.toLowerCase() === swatch ? 'border-gray-800 ring-2 ring-offset-1 ring-gray-400' : 'border-white shadow'}`}
+                style={{ backgroundColor: swatch }}
+              />
+            ))}
+            <input
+              type="color"
+              aria-label="Custom color"
+              value={isColor(color) ? color : '#4f46e5'}
+              onChange={(e) => setColor(e.target.value)}
+              className="h-8 w-10 rounded border border-gray-300 cursor-pointer"
+            />
+            {color && <button type="button" onClick={() => setColor('')} className={`${linkButton} text-gray-600 hover:bg-gray-100`}>Use theme color</button>}
+          </div>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
         <label className="text-sm text-gray-600">
           Name for the date (optional)
@@ -151,10 +264,33 @@ function TrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
 
       <h3 className="text-lg font-semibold text-gray-800 mb-2">Fields</h3>
       <div className="space-y-3 mb-3">
-        {fields.map((field) => {
+        {fields.map((field, index) => {
           const uses = fieldUses(field.id)
           return (
-            <div key={field.id} className="border border-gray-200 rounded-lg p-3 space-y-3">
+            <div
+              key={field.id}
+              onDragOver={(e) => { if (dragFrom !== null) e.preventDefault() }}
+              onDrop={(e) => { e.preventDefault(); if (dragFrom !== null) moveField(dragFrom, index); setDragFrom(null) }}
+              className={`border rounded-lg p-3 space-y-3 ${dragFrom !== null && dragFrom !== index ? 'border-dashed border-indigo-300' : 'border-gray-200'}`}
+            >
+              <div className="flex items-center gap-1 -mb-1">
+                <span
+                  draggable
+                  data-testid={`drag-${index}`}
+                  title="Drag to reorder"
+                  aria-hidden="true"
+                  onDragStart={(e) => { setDragFrom(index); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setDragImage?.(e.currentTarget.parentElement.parentElement, 12, 12) }}
+                  onDragEnd={() => setDragFrom(null)}
+                  className="cursor-grab select-none px-1 text-gray-400 hover:text-gray-600"
+                >
+                  ⠿
+                </span>
+                <span className="text-xs text-gray-500 mr-auto">Field {index + 1}</span>
+                <button type="button" onClick={() => moveField(index, index - 1)} disabled={index === 0} aria-label={`Move ${field.label || 'field'} up`} title="Move up"
+                  className={`${linkButton} ${index === 0 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}>↑</button>
+                <button type="button" onClick={() => moveField(index, index + 1)} disabled={index === fields.length - 1} aria-label={`Move ${field.label || 'field'} down`} title="Move down"
+                  className={`${linkButton} ${index === fields.length - 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}>↓</button>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="text-sm text-gray-600">
                   Field name
@@ -192,18 +328,40 @@ function TrackerEditor({ tracker, onDone, onCancel, onDeleted }) {
                 </label>
               )}
 
-              {field.type === 'number' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <label className="text-sm text-gray-600">
-                    Unit (optional)
-                    <input type="text" value={field.unit ?? ''} onChange={(e) => updateField(field.id, { unit: e.target.value })} placeholder="e.g. cups" className={inputClass} />
-                  </label>
-                  <label className="flex items-center gap-2 text-sm text-gray-600 sm:self-end sm:pb-1">
-                    <input type="checkbox" checked={Boolean(field.allowNegative)} onChange={(e) => updateField(field.id, { allowNegative: e.target.checked })} />
-                    Allow negative numbers
-                  </label>
-                </div>
-              )}
+              {field.type === 'number' && (() => {
+                const kind = kindOf(field)
+                return (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label className="text-sm text-gray-600">
+                      Type of number
+                      <select value={kind} disabled={uses > 0} onChange={(e) => changeKind(field, e.target.value)} className={`${inputClass} disabled:bg-gray-100 disabled:text-gray-500`}>
+                        {KIND_IDS.map((id) => <option key={id} value={id}>{KINDS[id].label}</option>)}
+                      </select>
+                    </label>
+                    {hasUnitList(kind) && (
+                      <label className="text-sm text-gray-600">
+                        Unit
+                        <select value={canonicalUnit(kind, field.unit) ?? defaultUnit(kind, system)} onChange={(e) => updateField(field.id, { unit: e.target.value })} className={inputClass}>
+                          {Object.keys(KINDS[kind].units).map((unit) => <option key={unit} value={unit}>{unit}</option>)}
+                        </select>
+                        {uses > 0 && <span className="block text-xs text-gray-500 mt-1">Changing the unit converts your {uses} recorded {uses === 1 ? 'value' : 'values'}.</span>}
+                      </label>
+                    )}
+                    {kind === 'other' && (
+                      <label className="text-sm text-gray-600">
+                        Unit (optional)
+                        <input type="text" value={field.unit ?? ''} onChange={(e) => updateField(field.id, { unit: e.target.value })} placeholder="e.g. cups" className={inputClass} />
+                      </label>
+                    )}
+                    {kind !== 'count' && (
+                      <label className="flex items-center gap-2 text-sm text-gray-600 sm:self-end sm:pb-1">
+                        <input type="checkbox" checked={Boolean(field.allowNegative)} onChange={(e) => updateField(field.id, { allowNegative: e.target.checked })} />
+                        Allow negative numbers
+                      </label>
+                    )}
+                  </div>
+                )
+              })()}
 
               {field.type === 'time' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

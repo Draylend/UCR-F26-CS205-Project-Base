@@ -151,13 +151,13 @@ def test_timestamps():
 
 
 TRACKER = {"id": T, "createdAt": "2026-11-01T08:00:00.000Z", "name": "Sleep", "starter": "sleep", "description": "d",
-           "oncePerDay": True, "fields": [{"id": 1, "label": "Hours", "type": "number"}], "graph": {"days": 7},
+           "oncePerDay": True, "icon": "😴", "color": "#6366f1", "fields": [{"id": 1, "label": "Hours", "type": "number", "kind": "duration", "unit": "hr"}], "graph": {"days": 7},
            "analytics": {"trends": True}}
 
 
 def test_tracker_roundtrip():
     row = mapping.tracker_to_row(TRACKER)
-    assert set(row["settings"]) == {"description", "oncePerDay", "graph", "analytics"}
+    assert set(row["settings"]) == {"description", "oncePerDay", "graph", "analytics", "icon", "color"}
     back = mapping.tracker_from_row({**row, "created_at": "2026-11-01T08:00:00+00:00"})
     assert back == TRACKER
 
@@ -275,3 +275,8 @@ def test_models_validate():
     with pytest.raises(ValidationError):
         TrackerIn(id=T, name="")
     assert "evil" not in TrackerIn(id=T, name="a", evil=1).to_app()  # unknown properties dropped
+    for bad in [dict(color="red"), dict(color="#12345"), dict(icon="x" * 17)]:
+        with pytest.raises(ValidationError):
+            TrackerIn(id=T, name="a", **bad)
+    ok = TrackerIn(id=T, name="a", icon="😴", color="#AbCdEf").to_app()
+    assert ok["icon"] == "😴" and ok["color"] == "#AbCdEf"
