@@ -146,7 +146,7 @@ function PredictionSection({ pageVars }) {
               <YAxis domain={target.scale ? [target.scale.min, target.scale.max] : ['auto', 'auto']} />
               <Tooltip />
               <Legend />
-              <Line type="linear" dataKey="actual" name="Actual" stroke="#4f46e5" strokeWidth={2} dot={{ r: 2 }} connectNulls />
+              <Line type="linear" dataKey="actual" name="Actual" stroke="var(--primary-hex)" strokeWidth={2} dot={{ r: 2 }} connectNulls />
               <Line type="linear" dataKey="predicted" name="Predicted" stroke="#f97316" strokeWidth={2} strokeDasharray="5 5" dot={{ r: 2 }} />
             </LineChart>
           </ResponsiveContainer>

@@ -35,8 +35,8 @@ export function AuthProvider({ children }) {
   }, [])
 
   // Each action returns { error } with a readable message, or { error: null } (and sometimes a notice)
-  const signUp = async (email, password) => {
-    const { data, error } = await supabase.auth.signUp({ email, password })
+  const signUp = async (email, password, name) => {
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { name } } })
     if (error) return { error: friendly(error) }
     // With email confirmation on, an address that already has an account comes back with no identities
     if (data.user && data.user.identities?.length === 0) return { error: 'An account with this email already exists. Try logging in.' }
@@ -55,6 +55,28 @@ export function AuthProvider({ children }) {
 
   const requestPasswordReset = async (email) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin })
+    return { error: error ? friendly(error) : null }
+  }
+
+  // Account settings. Name and theme live in the account's metadata, so they follow you to other devices.
+  const updateProfile = async ({ name }) => {
+    const { error } = await supabase.auth.updateUser({ data: { name } })
+    return { error: error ? friendly(error) : null }
+  }
+
+  const saveTheme = async (theme) => {
+    const { error } = await supabase.auth.updateUser({ data: { theme } })
+    if (error) console.error('Could not save the theme to your account:', error.message)
+  }
+
+  const changePassword = async (password) => {
+    const { error } = await supabase.auth.updateUser({ password })
+    return { error: error ? friendly(error) : null }
+  }
+
+  // Supabase emails a confirmation link; the address only changes after it is clicked
+  const changeEmail = async (email) => {
+    const { error } = await supabase.auth.updateUser({ email }, { emailRedirectTo: window.location.origin })
     return { error: error ? friendly(error) : null }
   }
 
@@ -77,6 +99,10 @@ export function AuthProvider({ children }) {
         signOut,
         requestPasswordReset,
         setNewPassword,
+        updateProfile,
+        saveTheme,
+        changePassword,
+        changeEmail,
       }}
     >
       {children}

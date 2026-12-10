@@ -8,6 +8,8 @@ import TrackerEditor from './components/TrackerEditor'
 import RestoreStarters from './components/RestoreStarters'
 import HistoryView from './components/HistoryView'
 import FileManager from './components/FileManager'
+import AccountPage from './components/AccountPage'
+import { ThemeProvider } from './context/ThemeContext'
 import { SyncStatus, MigrationBanner } from './components/SyncStatus'
 
 // Every tracker gets a tab between these two groups, followed by the "+" button
@@ -22,6 +24,8 @@ function AppContent() {
   const { data: { trackers }, sync, forgetLocalCopy } = useHealthData()
   const { user, signOut } = useAuth()
   const [activeTab, setActiveTab] = useState('dashboard')
+  const [showAccount, setShowAccount] = useState(false)
+  const displayName = user?.user_metadata?.name || user?.email
 
   const trackerTabs = trackers.map((tracker) => ({ id: `tracker-${tracker.id}`, label: tracker.name }))
   const activeTracker = trackers.find((tracker) => `tracker-${tracker.id}` === activeTab)
@@ -37,11 +41,11 @@ function AppContent() {
     signOut()
   }
 
-  const renderTab = (t) => (
+  const renderTab = (t, className = '') => (
     <button
       key={t.id}
       onClick={() => setActiveTab(t.id)}
-      className={`py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
+      className={`py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${className} ${
         activeTab === t.id
           ? 'border-indigo-500 text-indigo-600'
           : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
@@ -65,7 +69,14 @@ function AppContent() {
           </div>
           <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600">
             <SyncStatus />
-            <span data-testid="user-email" className="truncate max-w-[14rem]">{user?.email}</span>
+            <button
+              onClick={() => setShowAccount(true)}
+              data-testid="account-link"
+              title="Account settings"
+              className="truncate max-w-[14rem] font-medium text-gray-700 hover:text-indigo-600 hover:underline"
+            >
+              {displayName}
+            </button>
             <button
               onClick={logOut}
               className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
@@ -75,6 +86,8 @@ function AppContent() {
           </div>
         </header>
 
+        {showAccount ? <AccountPage onBack={() => setShowAccount(false)} /> : (
+        <>
         <div className="mb-6 border-b border-gray-200">
           <nav className="flex space-x-8 overflow-x-auto">
             {TABS_BEFORE.map(renderTab)}
@@ -83,7 +96,7 @@ function AppContent() {
               onClick={() => setActiveTab('new-tracker')}
               aria-label="Add tracker"
               title="Add tracker"
-              className={`self-center shrink-0 w-8 h-8 rounded-full border text-xl leading-none transition-colors ${
+              className={`self-center shrink-0 w-8 h-8 rounded-full border text-xl leading-none flex items-center justify-center pb-[3px] transition-colors ${
                 activeTab === 'new-tracker'
                   ? 'bg-indigo-600 border-indigo-600 text-white'
                   : 'border-indigo-300 text-indigo-600 hover:bg-indigo-50'
@@ -91,7 +104,7 @@ function AppContent() {
             >
               +
             </button>
-            {TABS_AFTER.map(renderTab)}
+            {TABS_AFTER.map((t, i) => renderTab(t, i === 0 ? '!ml-auto' : ''))}
           </nav>
         </div>
 
@@ -125,6 +138,8 @@ function AppContent() {
         {activeTab === 'data' && (
           <FileManager />
         )}
+        </>
+        )}
       </div>
     </div>
   )
@@ -147,7 +162,9 @@ function Gate() {
 function App() {
   return (
     <AuthProvider>
-      <Gate />
+      <ThemeProvider>
+        <Gate />
+      </ThemeProvider>
     </AuthProvider>
   )
 }

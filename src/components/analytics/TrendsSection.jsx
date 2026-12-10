@@ -94,7 +94,7 @@ function DayView({ variable, day }) {
             <XAxis dataKey="label" />
             <YAxis allowDecimals={!variable.scale} ticks={variable.scale ? Array.from({ length: variable.scale.max + 1 }, (_, i) => i) : undefined} domain={variable.scale ? [0, variable.scale.max] : variable.allowNegative ? ['auto', 'auto'] : [0, 'auto']} />
             <Tooltip />
-            <Bar dataKey="value" name={variable.label} fill="#4f46e5" />
+            <Bar dataKey="value" name={variable.label} fill="var(--primary-hex)" />
           </BarChart>
         </ResponsiveContainer>
       )}
@@ -202,7 +202,7 @@ function TrendsSection({ pageVars }) {
                 <XAxis dataKey="label" interval="equidistantPreserveStart" />
                 <YAxis domain={variable.scale ? [variable.scale.min, variable.scale.max] : ['auto', 'auto']} />
                 <Tooltip />
-                <Line type="linear" dataKey="value" name={variable.label} stroke="#4f46e5" strokeWidth={2} dot={{ r: 3 }} connectNulls />
+                <Line type="linear" dataKey="value" name={variable.label} stroke="var(--primary-hex)" strokeWidth={2} dot={{ r: 3 }} connectNulls />
                 <Line type="linear" dataKey="trend" name="Trend" stroke="#9ca3af" strokeDasharray="5 5" dot={false} />
               </LineChart>
             </ResponsiveContainer>

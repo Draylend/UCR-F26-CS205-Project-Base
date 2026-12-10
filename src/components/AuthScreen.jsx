@@ -15,6 +15,7 @@ const TITLES = {
 function AuthScreen() {
   const { recovery, signIn, signUp, requestPasswordReset, setNewPassword } = useAuth()
   const [mode, setMode] = useState('login')
+  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -28,6 +29,7 @@ function AuthScreen() {
   const needsEmail = current !== 'newPassword'
 
   const problem = (() => {
+    if (current === 'signup' && !name.trim()) return 'Enter your name.'
     if (needsEmail && !/^\S+@\S+\.\S+$/.test(email.trim())) return 'Enter a valid email address.'
     if (needsPassword && password.length < (current === 'login' ? 1 : MIN_PASSWORD)) {
       return current === 'login' ? 'Enter your password.' : `Use at least ${MIN_PASSWORD} characters for your password.`
@@ -56,7 +58,7 @@ function AuthScreen() {
       const { error: failure } = await signIn(address, password)
       if (failure) setError(failure)
     } else if (current === 'signup') {
-      const { error: failure, needsConfirmation } = await signUp(address, password)
+      const { error: failure, needsConfirmation } = await signUp(address, password, name.trim())
       if (failure) setError(failure)
       else if (needsConfirmation) {
         setNotice(`We sent a confirmation link to ${address}. Click it, then come back and log in.`)
@@ -86,6 +88,20 @@ function AuthScreen() {
           <h2 className="text-2xl font-semibold text-gray-800">{TITLES[current]}</h2>
 
           {notice && <p role="status" className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg p-3">{notice}</p>}
+
+          {current === 'signup' && (
+            <label className="block text-sm text-gray-600">
+              Name
+              <input
+                type="text"
+                autoComplete="name"
+                maxLength={50}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className={inputClass}
+              />
+            </label>
+          )}
 
           {needsEmail && (
             <label className="block text-sm text-gray-600">
@@ -137,7 +153,7 @@ function AuthScreen() {
           >
             {busy ? 'Please wait...' : { login: 'Log in', signup: 'Sign up', reset: 'Send reset link', newPassword: 'Save new password' }[current]}
           </button>
-          {problem && (email || password || confirm) && <p className="text-xs text-amber-700 -mt-2">{problem}</p>}
+          {problem && (name || email || password || confirm) && <p className="text-xs text-amber-700 -mt-2">{problem}</p>}
 
           {!recovery && (
             <div className="flex flex-wrap justify-between gap-2 text-sm">
