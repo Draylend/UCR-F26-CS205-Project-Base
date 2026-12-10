@@ -1,11 +1,11 @@
 import { useMemo } from 'react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { useHealthData } from '../context/HealthDataContext'
-import { getGraph } from '../utils/customTrackers'
+import { getGraph } from '../utils/trackers'
 
-function CustomTrackerGraph({ tracker }) {
-  const { customEntries } = useHealthData().data
-  const { points, what, days, whole } = useMemo(() => getGraph(tracker, customEntries), [tracker, customEntries])
+function TrackerGraph({ tracker }) {
+  const { entries } = useHealthData().data
+  const { points, what, days, whole } = useMemo(() => getGraph(tracker, entries), [tracker, entries])
 
   return (
     <div className="bg-white rounded-lg shadow-lg p-6">
@@ -24,4 +24,4 @@ function CustomTrackerGraph({ tracker }) {
   )
 }
 
-export default CustomTrackerGraph
+export default TrackerGraph

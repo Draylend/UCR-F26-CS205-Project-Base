@@ -1,3 +1,5 @@
+import { createdMs } from './ids'
+
 export function getTodayFormatted() {
   const today = new Date()
   return today.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' })
@@ -28,10 +30,14 @@ export function getLastNDays(n) {
   })
 }
 
-// Sort comparator: most recent night first (entries can be backfilled, so don't rely on id)
+// Sort comparator: most recent date first, then most recently logged (entries can be backfilled, so the date comes first)
 export function byDateDesc(a, b) {
-  return new Date(b.date) - new Date(a.date) || b.id - a.id
+  return new Date(b.date) - new Date(a.date) || createdMs(b) - createdMs(a)
 }
+
+// Oldest logged first / newest logged first. UUIDs have no order, so this uses createdAt.
+export const byCreatedAsc = (a, b) => createdMs(a) - createdMs(b)
+export const byCreatedDesc = (a, b) => createdMs(b) - createdMs(a)
 
 // Today as "YYYY-MM-DD", the format <input type="date"> uses
 export function getTodayInput() {

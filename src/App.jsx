@@ -1,25 +1,17 @@
 import { useState } from 'react'
 import { HealthDataProvider, useHealthData } from './context/HealthDataContext'
-import MoodTracker from './modules/MoodTracker'
-import SleepTracker from './modules/SleepTracker'
-import ExerciseTracker from './modules/ExerciseTracker'
-import WeightTracker from './modules/WeightTracker'
-import NutritionTracker from './modules/NutritionTracker'
-import CustomTracker from './modules/CustomTracker'
+import { AuthProvider, useAuth } from './context/AuthContext'
+import AuthScreen from './components/AuthScreen'
+import Tracker from './modules/Tracker'
 import Dashboard from './components/Dashboard'
-import AnalyticsPanel from './components/analytics/AnalyticsPanel'
-import CustomTrackerEditor from './components/CustomTrackerEditor'
+import TrackerEditor from './components/TrackerEditor'
+import RestoreStarters from './components/RestoreStarters'
 import HistoryView from './components/HistoryView'
 import FileManager from './components/FileManager'
+import { SyncStatus, MigrationBanner } from './components/SyncStatus'
 
-// Custom tracker tabs are inserted between these two groups, followed by the "+" button
-const TABS_BEFORE = [
-  { id: 'dashboard', label: 'Dashboard' },
-  { id: 'mood', label: 'Mood' },
-  { id: 'sleep', label: 'Sleep' },
-  { id: 'exercise', label: 'Exercise' },
-  { id: 'nutrition', label: 'Nutrition' },
-]
+// Every tracker gets a tab between these two groups, followed by the "+" button
+const TABS_BEFORE = [{ id: 'dashboard', label: 'Dashboard' }]
 
 const TABS_AFTER = [
   { id: 'history', label: 'History' },
@@ -27,11 +19,23 @@ const TABS_AFTER = [
 ]
 
 function AppContent() {
-  const { customTrackers } = useHealthData().data
+  const { data: { trackers }, sync, forgetLocalCopy } = useHealthData()
+  const { user, signOut } = useAuth()
   const [activeTab, setActiveTab] = useState('dashboard')
 
-  const customTabs = customTrackers.map((tracker) => ({ id: `custom-${tracker.id}`, label: tracker.name }))
-  const activeCustomTracker = customTrackers.find((tracker) => `custom-${tracker.id}` === activeTab)
+  const trackerTabs = trackers.map((tracker) => ({ id: `tracker-${tracker.id}`, label: tracker.name }))
+  const activeTracker = trackers.find((tracker) => `tracker-${tracker.id}` === activeTab)
+
+  // Changes that never reached the cloud stay in this browser, so ask before leaving them behind
+  const logOut = () => {
+    if (sync.status !== 'synced') {
+      const ok = window.confirm('Some changes have not been saved to your account yet. They stay on this device and upload next time you log in here. Log out anyway?')
+      if (!ok) return
+    } else {
+      forgetLocalCopy()
+    }
+    signOut()
+  }
 
   const renderTab = (t) => (
     <button
@@ -50,23 +54,35 @@ function AppContent() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       <div className="container mx-auto px-4 py-8 max-w-7xl">
-        <header className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-800 mb-2">
-            Health Tracker
-          </h1>
-          <p className="text-gray-600">
-            Track your mood, sleep, exercise, nutrition, and anything else you care about
-          </p>
+        <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-4xl font-bold text-gray-800 mb-2">
+              Health Tracker
+            </h1>
+            <p className="text-gray-600">
+              Track your mood, sleep, exercise, nutrition, and anything else you care about
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600">
+            <SyncStatus />
+            <span data-testid="user-email" className="truncate max-w-[14rem]">{user?.email}</span>
+            <button
+              onClick={logOut}
+              className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
+            >
+              Log out
+            </button>
+          </div>
         </header>
 
         <div className="mb-6 border-b border-gray-200">
           <nav className="flex space-x-8 overflow-x-auto">
             {TABS_BEFORE.map(renderTab)}
-            {customTabs.map(renderTab)}
+            {trackerTabs.map(renderTab)}
             <button
               onClick={() => setActiveTab('new-tracker')}
-              aria-label="Add custom tracker"
-              title="Add custom tracker"
+              aria-label="Add tracker"
+              title="Add tracker"
               className={`self-center shrink-0 w-8 h-8 rounded-full border text-xl leading-none transition-colors ${
                 activeTab === 'new-tracker'
                   ? 'bg-indigo-600 border-indigo-600 text-white'
@@ -79,59 +95,27 @@ function AppContent() {
           </nav>
         </div>
 
+        <MigrationBanner />
+
         {activeTab === 'dashboard' && <Dashboard />}
 
-        {activeTab === 'mood' && (
-          <div className="space-y-6">
-            <div className="lg:max-w-3xl">
-              <MoodTracker />
-            </div>
-            <AnalyticsPanel trackerKey="mood" />
-          </div>
-        )}
-
-        {activeTab === 'sleep' && (
-          <div className="space-y-6">
-            <div className="lg:max-w-3xl">
-              <SleepTracker />
-            </div>
-            <AnalyticsPanel trackerKey="sleep" />
-          </div>
-        )}
-
-        {activeTab === 'exercise' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <ExerciseTracker />
-              <WeightTracker />
-            </div>
-            <AnalyticsPanel trackerKey="exercise" />
-          </div>
-        )}
-
-        {activeTab === 'nutrition' && (
-          <div className="space-y-6">
-            <div className="lg:max-w-3xl">
-              <NutritionTracker />
-            </div>
-            <AnalyticsPanel trackerKey="nutrition" />
-          </div>
-        )}
-
-        {activeCustomTracker && (
-          <CustomTracker
-            key={activeCustomTracker.id}
-            tracker={activeCustomTracker}
+        {activeTracker && (
+          <Tracker
+            key={activeTracker.id}
+            tracker={activeTracker}
             onDeleted={() => setActiveTab('dashboard')}
           />
         )}
 
         {activeTab === 'new-tracker' && (
-          <CustomTrackerEditor
-            tracker={null}
-            onDone={(id) => setActiveTab(`custom-${id}`)}
-            onCancel={() => setActiveTab('dashboard')}
-          />
+          <>
+            <RestoreStarters />
+            <TrackerEditor
+              tracker={null}
+              onDone={(id) => setActiveTab(`tracker-${id}`)}
+              onCancel={() => setActiveTab('dashboard')}
+            />
+          </>
         )}
 
         {activeTab === 'history' && (
@@ -146,11 +130,25 @@ function AppContent() {
   )
 }
 
-function App() {
+// Shows the login screen until someone is signed in; each account gets its own data
+function Gate() {
+  const { configured, loading, session, recovery, user } = useAuth()
+
+  if (loading) return <div className="min-h-screen flex items-center justify-center text-gray-600">Loading...</div>
+  if (!session || recovery) return <AuthScreen />
+
   return (
-    <HealthDataProvider>
+    <HealthDataProvider key={user.id} userId={user.id}>
       <AppContent />
     </HealthDataProvider>
+  )
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <Gate />
+    </AuthProvider>
   )
 }
 
