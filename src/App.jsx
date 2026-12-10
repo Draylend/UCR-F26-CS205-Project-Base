@@ -8,6 +8,7 @@ import TrackerEditor from './components/TrackerEditor'
 import RestoreStarters from './components/RestoreStarters'
 import HistoryView from './components/HistoryView'
 import FileManager from './components/FileManager'
+import { SyncStatus, MigrationBanner } from './components/SyncStatus'
 
 // Every tracker gets a tab between these two groups, followed by the "+" button
 const TABS_BEFORE = [{ id: 'dashboard', label: 'Dashboard' }]
@@ -18,12 +19,23 @@ const TABS_AFTER = [
 ]
 
 function AppContent() {
-  const { trackers } = useHealthData().data
+  const { data: { trackers }, sync, forgetLocalCopy } = useHealthData()
   const { user, signOut } = useAuth()
   const [activeTab, setActiveTab] = useState('dashboard')
 
   const trackerTabs = trackers.map((tracker) => ({ id: `tracker-${tracker.id}`, label: tracker.name }))
   const activeTracker = trackers.find((tracker) => `tracker-${tracker.id}` === activeTab)
+
+  // Changes that never reached the cloud stay in this browser, so ask before leaving them behind
+  const logOut = () => {
+    if (sync.status !== 'synced') {
+      const ok = window.confirm('Some changes have not been saved to your account yet. They stay on this device and upload next time you log in here. Log out anyway?')
+      if (!ok) return
+    } else {
+      forgetLocalCopy()
+    }
+    signOut()
+  }
 
   const renderTab = (t) => (
     <button
@@ -51,10 +63,11 @@ function AppContent() {
               Track your mood, sleep, exercise, nutrition, and anything else you care about
             </p>
           </div>
-          <div className="flex items-center gap-3 text-sm text-gray-600">
+          <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600">
+            <SyncStatus />
             <span data-testid="user-email" className="truncate max-w-[14rem]">{user?.email}</span>
             <button
-              onClick={signOut}
+              onClick={logOut}
               className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
             >
               Log out
@@ -81,6 +94,8 @@ function AppContent() {
             {TABS_AFTER.map(renderTab)}
           </nav>
         </div>
+
+        <MigrationBanner />
 
         {activeTab === 'dashboard' && <Dashboard />}
 

@@ -20,7 +20,8 @@ export const EMPTY_DATA = {
 // What a brand new account starts with: the starter trackers and no entries
 export const defaultData = () => ({ ...EMPTY_DATA, trackers: starterTrackers() })
 
-export function loadData(userId) {
+// What this browser has stored for the account, or null when nothing is stored
+export function loadStored(userId) {
   try {
     let stored = localStorage.getItem(storageKey(userId))
     // Data saved before logins existed belongs to the first account that logs in, then stops being shared
@@ -39,7 +40,40 @@ export function loadData(userId) {
   } catch (error) {
     console.error('Error loading from localStorage:', error)
   }
-  return defaultData()
+  return null
+}
+
+export const loadData = (userId) => loadStored(userId) ?? defaultData()
+
+// The copy of the data the cloud was last known to have. Comparing it with the current data shows what is still unsaved,
+// even after the browser was closed while offline.
+const snapshotKey = (userId) => `healthTrackingSynced:${userId}`
+
+export function loadSnapshot(userId) {
+  try {
+    const stored = JSON.parse(localStorage.getItem(snapshotKey(userId)))
+    return stored && ['trackers', 'entries', 'goals'].every((key) => Array.isArray(stored[key])) ? stored : null
+  } catch {
+    return null
+  }
+}
+
+export function saveSnapshot(data, userId) {
+  try {
+    localStorage.setItem(snapshotKey(userId), JSON.stringify(data))
+  } catch (error) {
+    console.error('Error saving sync snapshot:', error)
+  }
+}
+
+// Removes this browser's copy of the account's data (used at log out once everything is safely in the cloud)
+export function clearLocalCopy(userId) {
+  try {
+    localStorage.removeItem(storageKey(userId))
+    localStorage.removeItem(snapshotKey(userId))
+  } catch (error) {
+    console.error('Error clearing local copy:', error)
+  }
 }
 
 export function saveData(data, userId) {
