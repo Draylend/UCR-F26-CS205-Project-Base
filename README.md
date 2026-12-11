@@ -1,64 +1,76 @@
-# CS205 Final Project (Fall 2026): AI-Assisted Feature Development
+# CS205 Final Project (Fall 2026): AI-Assisted Feature Development - HealthTrack
 
 ## Overview
 
-For this final project, you will use **AI coding agents** to extend a simple Mood Tracking web application into a more full-featured health and wellness platform. The base app lets users log their mood on a 1-5 scale, view daily/weekly graphs, and import/export data as JSON.
+For my final project, I used an **AI coding agent** (_Claude_) to extend a simple Mood Tracking web application into a more full-featured health and wellness platform. The base app lets users log their mood on a 1-5 scale, view daily/weekly graphs, and import/export data as JSON.
 
-Your job is to **leverage AI tools to plan, build, and ship new features** on top of this codebase. This project is less about writing every line by hand and more about learning to effectively collaborate with AI to produce quality software quickly.
+HealthTrack now has user accounts, a cloud database, a FastAPI backend, custom trackers, an analytics page, and a hosted deployment on Vercel.
+
+**Live site:** https://cs205-healthtrack.vercel.app  
+**API health check:** https://cs205-healthtrack-api.vercel.app/health
 
 ---
 
 ## Table of Contents
-- [Submission Guidelines](#submission-guidelines)
-- [Getting Started](#getting-started)
+- [Run Locally](#run-locally)
 - [Base App Overview](#base-app-overview)
+- [Features Added](#features-added)
+- [Architecture](#architecture)
 - [Project Structure](#project-structure)
-- [Feature Suggestions](#feature-suggestions)
-- [Grading Rubric](#grading-rubric)
-- [AI Agent Shortcomings (Read This!)](#ai-agent-shortcomings-read-this)
-- [AI Coding Agents (Free for Students)](#ai-coding-agents-free-for-students)
-
-
----
-## Submission Guidelines
-
-1. **Code**: Push your final code to a GitHub repository and add [@FYYFU](https://github.com/FYYFU) as a collaborator
-2. **AI Usage Summary**: Include a brief section in your repo (e.g., `AI_USAGE.md`) describing:
-   - Which AI tools did you use?
-   - How they helped (planning, coding, debugging, etc.)
-   - Any limitations or issues you ran into
-3. **In-Person Presentation**: Prepare a short presentation with a live demo of your features.
-4. **Deadline**: See the course syllabus for the due date
+- [Data Format](#data-format)
+- [Backend API](#backend-api)
+- [Security](#security)
+- [Testing](#testing)
+- [Deploying to Vercel](#deploying-to-vercel)
+- [Dependencies](#dependencies)
+- [License](#license)
 
 ---
 
-## Getting Started
+## Run Locally
 
-### Prerequisites
+The easiest way to try the app is the hosted site: **https://cs205-healthtrack.vercel.app**. To run your own copy, you need:
+- Node.js 18+
+- Python 3.11+
+- A free [Supabase](https://supabase.com) project (email login and database)
 
-- Node.js (v18 or higher)
-- npm or yarn
-- An AI coding agent (see [AI Coding Agents](#ai-coding-agents-free-for-students))
-
-### Installation
+**1. Frontend.** Create `.env.local` in the project root. Both values are public:
 
 ```bash
-# Install dependencies
+VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+```bash
 npm install
-
-# Start the development server
-npm run dev
+npm run dev          # http://localhost:5173
 ```
 
-Open your browser to `http://localhost:5173`.
-
-### Building for Production
+**2. Backend.** Create `backend/.env`:
 
 ```bash
-npm run build
+SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+NOTES_ENCRYPTION_KEYS=...     # generate with the command below
+CORS_ORIGINS=http://localhost:5173
 ```
 
-The built files will be in the `dist` directory.
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate        # macOS / Linux: source .venv/bin/activate
+pip install -r requirements-dev.txt
+python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+uvicorn server:app --reload --port 8000
+```
+
+Check `http://localhost:8000/health`. Keep the frontend and the API running in separate terminals.
+
+**3. Supabase.** Turn on Email sign-in, and add `http://localhost:5173` to the Redirect URLs (Authentication → URL Configuration). The database needs the `trackers`, `entries` and `goals` tables with row-level security.
+
+Then sign up in the app. To see the analytics with a lot of data, import `example-data.json` from **Data Management**.
+
+> Never commit `.env` or `.env.local`, and never put a secret in a `VITE_` variable, because those are public.
 
 ---
 
@@ -75,13 +87,74 @@ The starter app is a **Mood Tracking** web app with the following features:
 
 ### Tech Stack
 
-| Layer | Technology |
-|-------|-----------|
-| UI Framework | React 18 |
-| Build Tool | Vite |
-| Styling | Tailwind CSS |
-| Charts | Recharts |
-| Storage | Browser localStorage |
+| Layer | Starter | Now |
+|-------|---------|-----|
+| UI Framework | React 18 | React 18 |
+| Build Tool | Vite | Vite |
+| Styling | Tailwind CSS | Tailwind CSS, with themes and dark mode |
+| Charts | Recharts | Recharts |
+| Storage | Browser localStorage | Supabase Postgres, with a local copy in the browser |
+| Login | None | Supabase Auth (email and password) |
+| Backend | None | FastAPI (Python) |
+| Hosting | Local only | Vercel (site and API) |
+
+---
+
+## Features Added
+
+The base app was intentionally minimal. I added the following:
+
+### Trackers
+- **Five starter trackers**: Mood, Sleep, Exercise, Nutrition and Weight (that are modifiable/deletable).
+- **Custom trackers**: build your own with any mix of fields: number, scale, checkbox, duration, text, date, time and dropdown. Each tracker has its own name, emoji and color.
+- **Number kinds and units**: fields can be a weight, distance, length, volume, temperature, energy or time, and are shown in metric or imperial based on an account setting.
+- **Notes**: every entry can carry a private, encrypted note.
+
+### Customizable Dashboard
+- A summary card and graph for each tracker.
+- **Daily / Weekly / Monthly / Yearly** graph timelines.
+- A configurable summary card: choose the field, the statistic and the period for each tracker.
+- **Favorites and pins**, a "See all" view, and choose which analytics you want to see.
+- **Whimsy Aspect**: Confetti plays when a daily goal is reached!
+
+### Analytics page
+Each tracker has an Analytics panel with five sections:
+- **Trends**: Today (per entry), Daily, Weekly, Monthly, Yearly and a custom date range, with a trend line, averages and comparison with the previous period.
+- **Goals and streaks**: daily "at least / at most" goals on any field, with progress bars and logging streaks.
+- **Heatmap**: a calendar grid for scale fields.
+- **Correlation**: compare any two variables across trackers.
+- **Prediction**: forecast the next value from other selected variables.
+
+### Accounts and cloud sync
+- Email and password sign-up and login through Supabase Auth.
+- An Account page for name, theme (primary and secondary colors, light, dark or system) and units.
+- Data is saved to the cloud through the FastAPI backend. It keeps a copy in the browser, shows a sync status indicator, and keeps working when offline. Unsynced changes upload when the connection returns.
+- Large imports are sent in slices so that big files (years of data) upload reliably.
+
+### Data management
+- Export and import all data as JSON, and an optional backup file on your computer.
+- A History view with a tracker picker and "show older" paging for long histories.
+
+### Design and mobile
+- A skippable 10-step tutorial for new accounts (replayable from the Account page).
+- Responsive phone layout: compact header, scrolling tab row with a "More" menu, larger touch targets and a bottom-sheet tutorial.
+- Custom logo images, with background colors taken from the user's selected theme.
+
+---
+
+## Architecture
+
+```
+Browser (React + Vite)  ──login──►  Supabase Auth
+        │                                │ access token (JWT)
+        └──────── HTTPS + token ───►  FastAPI  ──same token──►  Supabase Postgres
+                                         │                        (row-level security)
+                                         └─ checks the token, validates input, encrypts notes
+```
+
+- The browser signs in with Supabase and sends the access token with each API request.
+- The API verifies the token against Supabase's public signing keys, then forwards the user's own token to the database, so row-level security decides what each person can see. The API holds no database password or admin key.
+- Entry **notes** are encrypted with Fernet before they are stored. Everything else is stored as normal columns.
 
 ---
 
@@ -89,185 +162,186 @@ The starter app is a **Mood Tracking** web app with the following features:
 
 ```
 src/
-├── modules/                      # Feature modules
-│   └── MoodTracker.jsx           # Mood tracking input and display
+├── modules/
+│   └── Tracker.jsx               # One tracker's entry form, list and graph
 ├── components/                   # Reusable UI components
-│   ├── DailyGraph.jsx            # Daily analytics chart
-│   ├── WeeklyGraph.jsx           # Weekly analytics chart
-│   ├── HistoryView.jsx           # All-time history view
-│   └── FileManager.jsx           # Data import/export UI
-├── context/                      # State management
-│   └── HealthDataContext.jsx     # Central data store (React Context)
+│   ├── analytics/                # Trends, Goals, Heatmap, Correlation, Prediction
+│   ├── Dashboard.jsx             # Summary cards and graphs for all trackers
+│   ├── TrackerEditor.jsx         # Create and edit custom trackers
+│   ├── TrackerGraph.jsx          # Daily / Weekly / Monthly / Yearly graphs
+│   ├── HistoryView.jsx           # All-time history
+│   ├── FileManager.jsx           # Data import/export UI
+│   ├── AccountPage.jsx           # Name, theme, units, tutorial
+│   ├── AuthScreen.jsx            # Log in / sign up
+│   ├── Tour.jsx                  # First-run tutorial
+│   ├── TabBar.jsx, SyncStatus.jsx, Celebration.jsx, Logo.jsx, ...
+├── context/                      # State management (React Context)
+│   ├── AuthContext.jsx           # The signed-in user
+│   ├── HealthDataContext.jsx     # Central data store and cloud sync
+│   ├── DashboardContext.jsx      # Favorites, pins and summary settings
+│   └── ThemeContext.jsx          # Colors and dark mode
+├── lib/
+│   ├── supabase.js               # Supabase client
+│   └── api.js                    # Calls to the FastAPI backend
 ├── utils/                        # Helper functions
-│   ├── helpers.js                # Date/time utilities
-│   ├── storage.js                # localStorage operations
-│   └── fileOperations.js         # File import/export logic
+│   ├── storage.js, sync.js       # Local copy and cloud sync
+│   ├── trackers.js, starters.js  # Tracker definitions and starter trackers
+│   ├── variables.js, stats.js    # Analytics maths
+│   ├── units.js, theme.js, ...   # Units, themes and layout helpers
 ├── App.jsx                       # Main app with tab navigation
 ├── main.jsx                      # Entry point
 └── index.css                     # Global styles
+
+backend/
+├── server.py                     # Entry point: uvicorn server:app
+├── pyproject.toml                # Tells Vercel where the app is and what it needs
+├── requirements.txt              # Python dependencies
+├── requirements-dev.txt          # Plus pytest and httpx
+├── app/
+│   ├── main.py                   # App factory, CORS, error handling
+│   ├── routes.py                 # The API routes
+│   ├── auth.py                   # Verifies Supabase login tokens
+│   ├── crypto.py                 # Encrypts and decrypts notes
+│   ├── db.py                     # Talks to Supabase as the user
+│   ├── mapping.py, models.py     # App data <-> database rows, request validation
+│   └── config.py, deps.py, errors.py
+└── tests/                        # pytest suite
+
+public/                           # Logo and icon images
+example-data.json                 # Two years of sample data to import
 ```
 
-### Data Format
+---
+
+## Data Format
+
+Data is a single JSON object with three lists. This is what Export produces and what Import (and `example-data.json`) accepts:
 
 ```json
 {
-  "moodEntries": [
+  "trackers": [
     {
-      "id": 1705320000000,
-      "mood": 4,
-      "timestamp": "2024-01-15T12:00:00.000Z",
-      "time": "12:00 PM",
-      "date": "1/15/2024"
+      "id": "4da4119c-e59e-47a6-a1ed-1a5d31fb5cb6",
+      "name": "Water",
+      "icon": "💧",
+      "color": "#0ea5e9",
+      "fields": [
+        { "id": 1, "label": "Glasses", "type": "number", "required": true, "options": [] }
+      ],
+      "graph": { "source": 1, "agg": "sum", "days": 7 },
+      "createdAt": "2024-12-09T12:00:00.000Z"
+    }
+  ],
+  "entries": [
+    {
+      "id": "d3a8f201-0613-41d1-acbd-61f1afc8977f",
+      "trackerId": "4da4119c-e59e-47a6-a1ed-1a5d31fb5cb6",
+      "date": "12/10/2026",
+      "values": { "1": 6 },
+      "note": "Hot day, drank a lot.",
+      "createdAt": "2026-12-10T09:00:00.000Z"
+    }
+  ],
+  "goals": [
+    {
+      "id": "a0e3ae80-5f13-4a99-ab13-81d2073ac24f",
+      "tracker": "4da4119c-e59e-47a6-a1ed-1a5d31fb5cb6",
+      "variable": "4da4119c-e59e-47a6-a1ed-1a5d31fb5cb6.1",
+      "comparator": "atLeast",
+      "target": 6
     }
   ]
 }
 ```
----
 
-## Feature Suggestions
+- Entry `values` are keyed by the field's `id`. Dropdown and scale values store the option's `id`.
+- Dates are `M/D/YYYY`. All ids are UUIDs.
+- A goal's `variable` is `<tracker id>.<field id>`, or `<tracker id>.count` for entries per day.
+- Files from earlier versions of the app (numeric ids, or separate `moodEntries` and `sleepEntries` lists) are converted automatically on import.
 
-The base app is intentionally minimal. Here are some ideas to get you started, organized by category. You are **not limited to this list** - creative and original features are encouraged.
-
-### New Trackers
-
-Extend beyond mood tracking into a broader health/wellness platform:
-
-- **Sleep Tracker** - Log hours slept, sleep quality, bedtime/wake time
-- **Water Intake** - Track daily water consumption with goal setting
-- **Exercise Log** - Record workouts, duration, calories burned
-- **Meal/Nutrition Tracker** - Log meals, calorie counting
-- **Medication Reminders** - Track medications and dosage schedules
-- **Journal/Notes** - Free-form text entries attached to mood logs
-
-### Better Analytics
-
-- **Monthly/yearly trend charts** with date range selectors
-- **Correlation analysis** - e.g., does sleep affect mood?
-- **Streaks and goals** - track consistency and daily goals
-- **Statistics dashboard** - averages, best/worst days, patterns
-- **Mood calendar heatmap** - GitHub-style contribution grid for mood
-
-### User Experience
-
-- **Dark mode** toggle
-- **Custom themes** and color schemes
-- **Onboarding flow** for new users
-- **Responsive mobile design** improvements
-- **Accessibility improvements** (screen reader support, keyboard navigation)
-- **Notifications/reminders** to log mood at set times
-- **Multi-language support** (i18n)
-
-### Backend and Data
-
-- **User authentication** - login/signup with email or OAuth
-- **Cloud database** - store data server-side (Firebase, Supabase, etc.)
-- **Multi-device sync** - access data from any device
-- **Data encryption** - protect sensitive health data
-- **REST API** - build a proper backend with Express, FastAPI, etc.
-- **Social features** - share mood summaries, group challenges
+`example-data.json` holds eight trackers, about 5,500 entries over two years (with gaps, trips and a few sick days) and eleven goals. Import it from **Data Management** to try the analytics.
 
 ---
 
-## Grading Rubric
+## Backend API
 
-| Category | Weight | Description |
-|----------|--------|-------------|
-| **Feature Depth** | 30% | How well-built and polished are your features? Do they handle edge cases? Are they fully functional end-to-end? |
-| **Feature Breadth** | 25% | How many meaningful features did you add? Quantity matters, but only if the features work. |
-| **Presentation & Demo** | 20% | Clear explanation of what you built, live demo, and discussion of your development process with AI agents. |
-| **Code Quality & Security** | 15% | Clean, readable code. Proper input validation. No obvious security vulnerabilities (XSS, injection, exposed secrets, etc.). |
-| **AI Tool Usage** | 10% | Demonstrated effective use of AI coding agents. Briefly document which tools you used and how they helped. |
+All routes except `/health` need `Authorization: Bearer <Supabase access token>`.
 
-### Bonus Points
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/health` | liveness check |
+| GET | `/me` | who the token says you are |
+| GET | `/data` | trackers, entries and goals in one call |
+| GET / POST | `/trackers`, `/entries`, `/goals` | list / create |
+| PUT / DELETE | `/trackers/{id}`, `/entries/{id}`, `/goals/{id}` | update / delete |
+| GET | `/entries?tracker_id=&start=&end=` | filter entries (dates `M/D/YYYY`) |
+| POST | `/import` | upload `{trackers, entries, goals}`; safe to repeat |
 
-| Bonus | Points | Description |
-|-------|--------|-------------|
-| **Mobile App (Android)** | +10% | Ship a working Android app using React Native, Capacitor, or similar |
-| **Mobile App (iOS)** | +10% | Ship a working iOS app using React Native, Capacitor, or similar |
-| **Deployed/Hosted** | +5% | App is live and accessible via a public URL (Vercel, Netlify, etc.) |
+The interactive docs are at `/docs`.
 
 ---
 
-## AI Agent Shortcomings (Read This!)
+## Security
 
-AI coding agents are powerful, but they have known problems. **Part of your job is to review and fix the code they generate.** Submitting AI-generated code with these issues will result in point deductions.
-
-### Verbose / Over-Engineered Code
-
-AI agents tend to over-abstract and over-engineer. They'll create unnecessary helper functions, add layers of indirection, and write 50 lines where 10 would do. They also love adding unsolicited comments, docstrings, and type annotations to code that doesn't need them.
-
-**Your responsibility**: Keep code simple and concise. If a helper function is only used once, inline it. Remove unnecessary abstractions. Don't let the agent turn a simple feature into an enterprise architecture.
-
-### Excessive Defensive Programming
-
-Agents add try/catch blocks, null checks, fallback values, and error handling for scenarios that will never happen. They validate inputs that are already guaranteed by the framework. They hide errors by initializing variables with an empty list.
-
-**Your responsibility**: Only validate at system boundaries (user input, external APIs). Trust internal code and framework guarantees. Remove unnecessary error handling that obscures the actual logic.
-
-### Destructive Actions / Deleting Your Code
-
-AI agents can and will occasionally **delete or overwrite your existing code** while making changes. They may remove files, replace working implementations, or break features that were already complete. This can be devastating if you don't have a recent commit to fall back on.
-
-**Your responsibility**: **Commit early and commit often.** Make small, frequent git commits so you can always roll back. Before letting an agent make large changes, commit your current working state. Review diffs carefully before accepting changes.
-
-### Outdated Package Knowledge
-
-AI models have training data cutoffs. They may suggest deprecated APIs, old package versions, or patterns that are no longer best practice. They might install packages that have been renamed, abandoned, or have known vulnerabilities.
-
-**Your responsibility**: Check that packages and APIs are current. Verify suggestions against official documentation. Run `npm audit` periodically to catch vulnerability issues.
-
-### Leaking API Keys and Secrets
-
-If you integrate third-party services (Firebase, OpenAI, etc.), AI agents will often **hardcode API keys directly into your source code**. If you push this to a public GitHub repo, your keys are now exposed to the entire internet.
-
-**Your responsibility**: Never commit API keys or secrets to your repository. Use environment variables (`.env` files) and add `.env` to your `.gitignore`. If you accidentally push a key, **revoke it immediately** and generate a new one.
-
-> **Bottom line**: AI agents are your collaborator, not your replacement. You are expected to **review, clean up, and take ownership** of all code in your submission. "The AI wrote it" is not an excuse for bad code.
+- **Row-level security**: the database only lets a person read or change their own rows. Even a bug in the API cannot show one user another user's data.
+- **No privileged keys on the server**: the API uses the public (publishable) key plus the user's own token. There is no service-role key or database password anywhere in this project.
+- **Token checks**: access tokens are verified against Supabase's public signing keys.
+- **Encrypted notes**: notes are encrypted with Fernet. The key supports rotation (`NOTES_ENCRYPTION_KEYS` accepts several keys, newest first).
+- **Input validation**: the API rejects malformed ids, dates, values and oversized payloads before they reach the database.
+- **CORS**: only the sites listed in `CORS_ORIGINS` may call the API from a browser.
+- **Secrets stay out of git**: `.env` and `.env.local` are git-ignored.
 
 ---
 
-## AI Coding Agents (Free for Students)
+## Testing
 
-A major part of this project is learning to use AI coding agents effectively. The following tools are **free for students** with a `.edu` email address:
+```bash
+cd backend
+python -m pytest -q
+```
 
-### Cursor
-
-- **Website**: [cursor.com](https://cursor.com)
-- **What it is**: An AI-powered code editor (fork of VS Code) with built-in chat, autocomplete, and multi-file editing
-- **Free for students**: Sign up with your `.edu` email for a free Pro subscription through GitHub Education
-- **Best for**: Inline code generation, refactoring, and codebase-wide edits
-
-### GitHub Copilot
-
-- **Website**: [github.com/features/copilot](https://github.com/features/copilot)
-- **What it is**: AI pair programmer that integrates into VS Code, JetBrains, and other editors
-- **Free for students**: Free through the [GitHub Student Developer Pack](https://education.github.com/pack) with your `.edu` email
-- **Best for**: Code autocomplete, inline suggestions, and quick boilerplate generation
-
-### Google Gemini
-
-- **Website**: [gemini.google.com](https://gemini.google.com)
-- **What it is**: Google's AI assistant with code generation, explanation, and debugging capabilities
-- **Free for students**: Google Workspace for Education provides access with your `.edu` email. Gemini Code Assist is also available free in VS Code and JetBrains.
-- **Best for**: Code generation from descriptions, debugging help, and explaining unfamiliar code
-
-### Claude / Claude Code
-
-- **Website**: [claude.ai](https://claude.ai)
-- **What it is**: Anthropic's AI assistant with strong coding capabilities. Claude Code is a CLI-based coding agent.
-- **Best for**: Complex multi-step tasks, code review, and architectural planning
-
-### Other Tools
-
-- **Windsurf** - AI-powered editor similar to Cursor
-- **Cline / Roo Code** - Open-source AI coding agents for VS Code
-- **ChatGPT** - OpenAI's general purpose assistant with code capabilities
-- **v0.dev** - AI UI component generator by Vercel (great for React/Tailwind)
-
-> **Tip**: You don't have to pick just one. Many developers use multiple AI tools together - for example, Cursor for writing code and Claude for planning architecture.
+The backend tests cover token checks, validation, encryption, the database layer and every route, using fakes so no real Supabase project is needed.
 
 ---
 
+## Deploying to Vercel
+
+The site and the API are two Vercel projects imported from the same GitHub repository. The reason for separate deployment was to make debugging simpler and allow front-end and API requests to have their own dedicated projects/logs.
+
+**API project**
+1. Import the repo and set **Root Directory** to `backend`. Vercel detects FastAPI by itself, and `backend/pyproject.toml` points it at `server:app`.
+2. Add the environment variables `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `NOTES_ENCRYPTION_KEYS` (the same key as local, or older notes become unreadable) and `CORS_ORIGINS` (the site's URL).
+3. Check `https://<api-project>.vercel.app/health`.
+
+**Site project**
+1. Import the repo again with the repo root as the Root Directory. Vercel detects Vite.
+2. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and `VITE_API_URL` (the API's URL, with no trailing slash).
+3. Redeploy whenever a `VITE_` value changes, because they are built into the site.
+
+Then set `CORS_ORIGINS` on the API to the site's URL, redeploy the API, and add the site's URL to Supabase's Redirect URLs. Pushing to `main` redeploys both projects.
+
+---
+
+## Dependencies
+
+| Where | Package | Used for |
+|---|---|---|
+| npm | `react`, `react-dom` | UI (from the starter) |
+| npm | `recharts` | Charts (from the starter) |
+| npm | `vite`, `@vitejs/plugin-react` | Build tool and dev server (from the starter) |
+| npm | `tailwindcss`, `postcss`, `autoprefixer` | Styling (from the starter) |
+| npm | `@supabase/supabase-js` | **Added.** Login and sessions |
+| pip | `fastapi`, `uvicorn[standard]` | **Added.** The API and its server |
+| pip | `pydantic` | **Added.** Validating requests |
+| pip | `pyjwt[crypto]` | **Added.** Checking login tokens |
+| pip | `cryptography` | **Added.** Encrypting notes |
+| pip | `requests` | **Added.** Calling Supabase's database |
+| pip | `python-dotenv` | **Added.** Reading `backend/.env` |
+| pip (dev) | `pytest`, `httpx` | **Added.** Backend tests |
+
+**Services:** Supabase (Auth and Postgres), Vercel (hosting), Google Fonts (Outfit and Bpmf Huninn).
+
+---
 
 ## License
 
