@@ -71,6 +71,7 @@ export function trackerVariables(tracker, entries) {
   const fieldVariables = tracker.fields.filter(isNumeric).map((field) => ({
     key: variableKey(tracker.id, field.id),
     tracker: tracker.id,
+    color: tracker.color,
     group: tracker.name,
     label: field.label === tracker.name ? tracker.name : `${tracker.name}: ${field.label}`,
     unit: field.type === 'duration' ? 'hrs' : field.unit,
@@ -83,6 +84,7 @@ export function trackerVariables(tracker, entries) {
   const count = {
     key: variableKey(tracker.id, 'count'),
     tracker: tracker.id,
+    color: tracker.color,
     group: tracker.name,
     label: `${tracker.name}: Entries per day`,
     values: dailyValues(mine, () => 1, 'sum'),

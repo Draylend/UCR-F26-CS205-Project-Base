@@ -7,6 +7,8 @@ import NoteInput from '../components/NoteInput'
 import EntryRow from '../components/EntryRow'
 import TrackerEditor from '../components/TrackerEditor'
 import AnalyticsPanel from '../components/analytics/AnalyticsPanel'
+import TrackerName from '../components/TrackerName'
+import { kindOf } from '../utils/units'
 
 const inputClass = 'mt-1 w-full border border-gray-300 rounded-lg px-2 py-1 focus:ring-2 focus:ring-indigo-500 focus:border-transparent'
 
@@ -54,10 +56,11 @@ function FieldInput({ field, value, onChange }) {
     )
   }
 
+  const whole = field.type === 'number' && kindOf(field) === 'count'
   return (
     <input
       type={field.type}
-      step={field.type === 'number' ? 'any' : undefined}
+      step={field.type === 'number' ? (whole ? 1 : 'any') : undefined}
       min={field.type === 'number' && !field.allowNegative ? 0 : undefined}
       value={value ?? ''}
       onChange={(e) => onChange(e.target.value)}
@@ -92,7 +95,8 @@ function Tracker({ tracker, onDeleted }) {
   const durationFields = tracker.fields.filter(field => field.type === 'duration')
   const zeroDuration = durationFields.some(field => computed[field.id] === 0)
   const negative = tracker.fields.some(field => field.type === 'number' && !field.allowNegative && Number(values[field.id]) < 0)
-  const valid = date && !zeroDuration && !negative && tracker.fields.every(field => !field.required || !typed(field) || !emptyBox(field))
+  const fraction = tracker.fields.some(field => field.type === 'number' && kindOf(field) === 'count' && values[field.id] !== undefined && values[field.id] !== '' && !Number.isInteger(Number(values[field.id])))
+  const valid = date && !zeroDuration && !negative && !fraction && tracker.fields.every(field => !field.required || !typed(field) || !emptyBox(field))
 
   const handleSubmit = () => {
     if (!valid) return
@@ -124,7 +128,7 @@ function Tracker({ tracker, onDeleted }) {
       <div className="lg:max-w-3xl">
         <div className="bg-white rounded-lg shadow-lg p-6">
           <div className="flex justify-between items-start gap-3 mb-4">
-            <h2 className="text-2xl font-semibold text-gray-800">{tracker.name}</h2>
+            <h2 className="text-2xl font-semibold text-gray-800"><TrackerName tracker={tracker} /></h2>
             <button
               onClick={() => setEditing(true)}
               className="text-sm font-medium px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50"
@@ -161,6 +165,7 @@ function Tracker({ tracker, onDeleted }) {
             })}
           </div>
           {zeroDuration && <p className="text-sm text-amber-700 mb-4">The two times must be different.</p>}
+          {fraction && <p className="text-sm text-amber-700 mb-4">Use whole numbers for a count.</p>}
 
           <NoteInput value={note} onChange={setNote} />
 

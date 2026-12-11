@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
+import Logo from './Logo'
 
 const inputClass = 'mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent'
 export const MIN_PASSWORD = 8
@@ -15,6 +16,7 @@ const TITLES = {
 function AuthScreen() {
   const { recovery, signIn, signUp, requestPasswordReset, setNewPassword } = useAuth()
   const [mode, setMode] = useState('login')
+  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -28,6 +30,7 @@ function AuthScreen() {
   const needsEmail = current !== 'newPassword'
 
   const problem = (() => {
+    if (current === 'signup' && !name.trim()) return 'Enter your name.'
     if (needsEmail && !/^\S+@\S+\.\S+$/.test(email.trim())) return 'Enter a valid email address.'
     if (needsPassword && password.length < (current === 'login' ? 1 : MIN_PASSWORD)) {
       return current === 'login' ? 'Enter your password.' : `Use at least ${MIN_PASSWORD} characters for your password.`
@@ -56,7 +59,7 @@ function AuthScreen() {
       const { error: failure } = await signIn(address, password)
       if (failure) setError(failure)
     } else if (current === 'signup') {
-      const { error: failure, needsConfirmation } = await signUp(address, password)
+      const { error: failure, needsConfirmation } = await signUp(address, password, name.trim())
       if (failure) setError(failure)
       else if (needsConfirmation) {
         setNotice(`We sent a confirmation link to ${address}. Click it, then come back and log in.`)
@@ -79,13 +82,28 @@ function AuthScreen() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">
-        <h1 className="text-3xl font-bold text-gray-800 text-center mb-1">Health Tracker</h1>
+        <h1 className="sr-only">Health Tracker</h1>
+        <Logo variant="login" className="mx-auto mb-3 h-28 sm:h-32" />
         <p className="text-gray-600 text-center mb-6">Track your mood, sleep, exercise, nutrition, and more</p>
 
         <form onSubmit={handleSubmit} noValidate className="bg-white rounded-lg shadow-lg p-6 space-y-4">
           <h2 className="text-2xl font-semibold text-gray-800">{TITLES[current]}</h2>
 
           {notice && <p role="status" className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg p-3">{notice}</p>}
+
+          {current === 'signup' && (
+            <label className="block text-sm text-gray-600">
+              Name
+              <input
+                type="text"
+                autoComplete="name"
+                maxLength={50}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className={inputClass}
+              />
+            </label>
+          )}
 
           {needsEmail && (
             <label className="block text-sm text-gray-600">
@@ -137,7 +155,7 @@ function AuthScreen() {
           >
             {busy ? 'Please wait...' : { login: 'Log in', signup: 'Sign up', reset: 'Send reset link', newPassword: 'Save new password' }[current]}
           </button>
-          {problem && (email || password || confirm) && <p className="text-xs text-amber-700 -mt-2">{problem}</p>}
+          {problem && (name || email || password || confirm) && <p className="text-xs text-amber-700 -mt-2">{problem}</p>}
 
           {!recovery && (
             <div className="flex flex-wrap justify-between gap-2 text-sm">

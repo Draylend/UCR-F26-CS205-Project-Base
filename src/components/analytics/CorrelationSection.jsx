@@ -83,7 +83,7 @@ function CorrelationSection({ pageVars }) {
               <XAxis type="number" dataKey="x" name={x.label} domain={['auto', 'auto']} label={{ value: x.label, position: 'insideBottom', offset: -10 }} />
               <YAxis type="number" dataKey="y" name={y.label} domain={['auto', 'auto']} />
               <Tooltip cursor={{ strokeDasharray: '3 3' }} />
-              <Scatter name="Days" data={pairs} fill="#4f46e5" />
+              <Scatter name="Days" data={pairs} fill={x.color ?? 'var(--primary-hex)'} />
               <Scatter name="Best-fit line" data={fitLine} line={{ stroke: '#ef4444', strokeWidth: 2 }} shape={() => null} legendType="none" />
             </ScatterChart>
           </ResponsiveContainer>

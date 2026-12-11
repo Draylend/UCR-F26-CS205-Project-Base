@@ -3,6 +3,8 @@ import { supabase } from './supabase'
 // Where the FastAPI server lives. Leave VITE_API_URL out of .env.local to use the local one.
 const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '')
 
+const TIMEOUT_MS = 15000
+
 export class ApiError extends Error {
   constructor(status, message) {
     super(message)
@@ -16,15 +18,21 @@ async function request(method, path, body) {
   const token = data?.session?.access_token
   if (!token) throw new ApiError(401, 'Please log in again.')
 
+  // A server that accepts the connection but never answers would leave the app waiting forever
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
   let response
   try {
     response = await fetch(`${BASE}${path}`, {
+      signal: controller.signal,
       method,
       headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
-    throw new ApiError(0, 'Cannot reach the server.')
+    throw new ApiError(0, controller.signal.aborted ? 'The server took too long to answer.' : 'Cannot reach the server.')
+  } finally {
+    clearTimeout(timer)
   }
 
   if (!response.ok) {

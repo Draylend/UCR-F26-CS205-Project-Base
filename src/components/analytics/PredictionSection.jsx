@@ -11,6 +11,89 @@ const dayBefore = (dateStr) => {
   return formatDate(date)
 }
 
+// Choosing the variables to predict from: grouped by tracker, searchable, and collapsed so a long list stays short
+function PredictorPicker({ variables, selected, targetKey, onToggle }) {
+  const [query, setQuery] = useState('')
+  const [overrides, setOverrides] = useState({}) // group -> opened or closed by hand
+  const [expandAll, setExpandAll] = useState(false)
+  const q = query.trim().toLowerCase()
+  const groups = [...new Set(variables.map((variable) => variable.group))]
+  const targetGroup = variables.find((variable) => variable.key === targetKey)?.group
+  const chosen = selected.map((key) => variables.find((variable) => variable.key === key)).filter(Boolean)
+
+  // The group of the variable being predicted starts open; the rest start closed
+  const isOpen = (group) => Boolean(q) || expandAll || (overrides[group] ?? group === targetGroup)
+  const toggleOpen = (group) => setOverrides((current) => ({ ...current, [group]: !isOpen(group) }))
+
+  return (
+    <fieldset className="mb-4">
+      <legend className="text-sm text-gray-600 mb-1">Use these variables from the day before ({selected.length} selected)</legend>
+      <div className="flex flex-wrap gap-1.5 mb-2" data-testid="selected-variables">
+        {chosen.map((variable) => (
+          <span key={variable.key} className="inline-flex items-center gap-1 rounded-full bg-indigo-50 text-indigo-700 text-xs pl-2.5 pr-1 py-0.5 border border-indigo-200">
+            {variable.label}
+            <button
+              type="button"
+              onClick={() => onToggle(variable.key)}
+              disabled={selected.length === 1}
+              aria-label={`Remove ${variable.label}`}
+              className="h-5 w-5 rounded-full hover:bg-indigo-100 disabled:opacity-30 disabled:cursor-not-allowed"
+            >×</button>
+          </span>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-3 mb-2">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search variables"
+          aria-label="Search variables"
+          className="w-full sm:w-64 border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+        />
+        <button type="button" onClick={() => setExpandAll(!expandAll)} className="text-sm text-indigo-600 hover:underline">
+          {expandAll ? 'Collapse all' : `See all ${variables.length} variables`}
+        </button>
+      </div>
+      <div className="max-h-72 overflow-y-auto border border-gray-200 rounded-lg divide-y divide-gray-100">
+        {groups.map((group) => {
+          const rows = variables.filter((variable) => variable.group === group && (!q || variable.label.toLowerCase().includes(q)))
+          if (rows.length === 0) return null
+          const count = rows.filter((variable) => selected.includes(variable.key)).length
+          return (
+            <div key={group}>
+              <button
+                type="button"
+                onClick={() => toggleOpen(group)}
+                aria-expanded={isOpen(group)}
+                className="w-full flex items-center justify-between px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50"
+              >
+                <span>{isOpen(group) ? '▾' : '▸'} {group}</span>
+                <span className="text-xs font-normal text-gray-500">{count > 0 ? `${count} selected · ` : ''}{rows.length} {rows.length === 1 ? 'variable' : 'variables'}</span>
+              </button>
+              {isOpen(group) && (
+                <div className="px-3 pb-2 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
+                  {rows.map((variable) => (
+                    <label key={variable.key} className="flex items-center gap-2 text-sm text-gray-700">
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(variable.key)}
+                        disabled={selected.length === 1 && selected.includes(variable.key)}
+                        onChange={() => onToggle(variable.key)}
+                      />
+                      {variable.label}
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </fieldset>
+  )
+}
+
 function PredictionSection({ pageVars }) {
   const { variables } = useHealthData()
   const [targetKey, setTargetKey] = useState(pageVars[0].key)
@@ -73,22 +156,7 @@ function PredictionSection({ pageVars }) {
         <VariableSelect label="Predict" value={target.key} onChange={changeTarget} variables={variables} />
       </div>
 
-      <fieldset className="mb-4">
-        <legend className="text-sm text-gray-600 mb-1">Use these variables from the day before ({predictors.length} selected)</legend>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-1">
-          {variables.map((variable) => (
-            <label key={variable.key} className="flex items-center gap-2 text-sm text-gray-700">
-              <input
-                type="checkbox"
-                checked={predictorKeys.includes(variable.key)}
-                disabled={predictorKeys.length === 1 && predictorKeys.includes(variable.key)}
-                onChange={() => togglePredictor(variable.key)}
-              />
-              {variable.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <PredictorPicker variables={variables} selected={predictorKeys} targetKey={target.key} onToggle={togglePredictor} />
 
       {!fit ? (
         <p className="text-gray-600 text-sm" data-testid="prediction-summary">
@@ -146,7 +214,7 @@ function PredictionSection({ pageVars }) {
               <YAxis domain={target.scale ? [target.scale.min, target.scale.max] : ['auto', 'auto']} />
               <Tooltip />
               <Legend />
-              <Line type="linear" dataKey="actual" name="Actual" stroke="#4f46e5" strokeWidth={2} dot={{ r: 2 }} connectNulls />
+              <Line type="linear" dataKey="actual" name="Actual" stroke={target.color ?? 'var(--primary-hex)'} strokeWidth={2} dot={{ r: 2 }} connectNulls />
               <Line type="linear" dataKey="predicted" name="Predicted" stroke="#f97316" strokeWidth={2} strokeDasharray="5 5" dot={{ r: 2 }} />
             </LineChart>
           </ResponsiveContainer>

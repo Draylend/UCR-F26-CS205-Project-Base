@@ -2,11 +2,87 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* Colors the interface reads. utils/theme.js overwrites the primary and secondary ones; the grays flip in dark mode. */
+:root {
+  --primary-50: 238 242 255; --primary-100: 224 231 255; --primary-200: 199 210 254; --primary-300: 165 180 252; --primary-400: 129 140 248;
+  --primary-500: 99 102 241; --primary-600: 79 70 229; --primary-700: 67 56 202; --primary-800: 55 48 163; --primary-900: 49 46 129;
+  --secondary-50: 239 246 255; --secondary-100: 219 234 254; --secondary-200: 191 219 254; --secondary-300: 147 197 253; --secondary-400: 96 165 250;
+  --secondary-500: 59 130 246; --secondary-600: 37 99 235; --secondary-700: 29 78 216; --secondary-800: 30 64 175; --secondary-900: 30 58 138;
+  --primary-hex: #4f46e5;
+  --secondary-hex: #3b82f6;
+  --gray-50: 249 250 251; --gray-100: 243 244 246; --gray-200: 229 231 235; --gray-300: 209 213 219; --gray-400: 156 163 175;
+  --gray-500: 107 114 128; --gray-600: 75 85 99; --gray-700: 55 65 81; --gray-800: 31 41 55; --gray-900: 17 24 39;
+  --surface: 255 255 255;
+}
+
+.dark {
+  color-scheme: dark;
+  --gray-50: 17 24 39; --gray-100: 31 41 55; --gray-200: 55 65 81; --gray-300: 75 85 99; --gray-400: 107 114 128;
+  --gray-500: 156 163 175; --gray-600: 209 213 219; --gray-700: 229 231 235; --gray-800: 243 244 246; --gray-900: 249 250 251;
+  --surface: 30 41 59;
+}
+
+@layer base {
+  body {
+    margin: 0;
+    font-family: 'Bpmf Huninn', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+      'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  input, select, textarea {
+    background-color: rgb(var(--surface));
+    color: rgb(var(--gray-800));
+  }
+  input[type='color'] { padding: 0; background: none; }
+  ::placeholder { color: rgb(var(--gray-400)); }
+}
+
+/* White cards become the dark surface; the colored status boxes get dark versions of themselves */
+.dark .bg-white { background-color: rgb(var(--surface)); }
+.dark .bg-green-50, .dark .bg-green-100 { background-color: rgb(20 83 45 / 0.45); }
+.dark .bg-red-50, .dark .bg-red-100 { background-color: rgb(127 29 29 / 0.45); }
+.dark .bg-amber-50, .dark .bg-amber-100 { background-color: rgb(120 53 15 / 0.45); }
+.dark .border-green-200 { border-color: rgb(22 101 52); }
+.dark .border-red-200 { border-color: rgb(153 27 27); }
+.dark .border-amber-200 { border-color: rgb(146 64 14); }
+.dark .text-green-600, .dark .text-green-700 { color: rgb(134 239 172); }
+.dark .text-red-500, .dark .text-red-600, .dark .text-red-700 { color: rgb(252 165 165); }
+.dark .text-amber-700 { color: rgb(252 211 77); }
+.dark .hover\:bg-red-50:hover { background-color: rgb(127 29 29 / 0.45); }
+
+/* Phones and touch screens: fingers need bigger targets than a mouse pointer does */
+@media (max-width: 640px), (pointer: coarse) {
+  button:not(.tap-exempt),
+  select,
+  input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='range']) { min-height: 2.5rem; }
+  input[type='checkbox'], input[type='radio'] { width: 1.25rem; height: 1.25rem; }
+}
+
+/* The element the tutorial is talking about */
+.tour-target {
+  position: relative;
+  z-index: 41;
+  outline: 3px solid rgb(var(--primary-500));
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+  scroll-margin-top: 1rem;
+}
+
+/* The tutorial slides up from the bottom and each step fades in */
+@keyframes tour-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes tour-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 639px) { .tour-sheet { animation: tour-up 0.25s ease-out; } }
+.tour-step { animation: tour-fade 0.2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .tour-sheet, .tour-step { animation: none; } }
+
+/* On a phone the tab row stays at the top while you scroll, like an app bar */
+@media (max-width: 639px) { .app-bar { background-color: rgb(var(--surface) / 0.88); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); } }
+
+/* Fonts: Outfit for titles, tabs and buttons; Bpmf Huninn (the page default, see tailwind.config.js) for the rest.
+   Bpmf Huninn has a single weight, so don't fake a bold one. */
+@layer base {
+  body { font-synthesis: none; }
+  h1, h2, h3, h4, h5, h6, button { font-family: Outfit, 'Bpmf Huninn', ui-sans-serif, system-ui, sans-serif; }
 }

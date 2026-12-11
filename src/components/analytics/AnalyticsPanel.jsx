@@ -7,6 +7,22 @@ import HeatmapSection from './HeatmapSection'
 import CorrelationSection from './CorrelationSection'
 import PredictionSection from './PredictionSection'
 
+// One analytics section of one tracker (used by the tracker's page and by the dashboard)
+export function AnalyticsSection({ section, tracker }) {
+  const { data, variables } = useHealthData()
+  const pageVars = variables.filter((variable) => variable.tracker === tracker.id)
+  if (pageVars.length === 0) return null
+  return (
+    <>
+      {section === 'trends' && <TrendsSection pageVars={pageVars} />}
+      {section === 'goals' && <GoalsSection trackerKey={tracker.id} pageVars={pageVars} entries={pageEntries(data, tracker.id)} />}
+      {section === 'heatmap' && pageVars.some((variable) => variable.scale) && <HeatmapSection pageVars={pageVars.filter((variable) => variable.scale)} />}
+      {section === 'correlation' && <CorrelationSection pageVars={pageVars} />}
+      {section === 'prediction' && <PredictionSection pageVars={pageVars} />}
+    </>
+  )
+}
+
 function AnalyticsPanel({ tracker }) {
   const { data, variables } = useHealthData()
   const pageVars = variables.filter((variable) => variable.tracker === tracker.id)
@@ -22,7 +38,7 @@ function AnalyticsPanel({ tracker }) {
   const active = sections.some((section) => section.id === selected) ? selected : sections[0].id
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6">
+    <div className="bg-white rounded-lg shadow-lg p-6" data-tour="analytics">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 className="text-2xl font-semibold text-gray-800">Analytics</h2>
         <div className="flex flex-wrap gap-2">
