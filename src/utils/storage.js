@@ -1,7 +1,6 @@
 import { isValidTracker, isValidEntry } from './trackers'
 import { isValidGoal, pruneGoals } from './variables'
 import { starterTrackers } from './starters'
-import { isLegacyData, migrateLegacy } from './legacy'
 import { upgradeIds } from './ids'
 
 const STORAGE_KEY = 'healthTrackingData'
@@ -87,7 +86,7 @@ export function saveData(data, userId) {
 // Validates stored, imported and file data. Files in the old per-tracker format are converted first.
 // Trackers and entries are all or nothing, so a malformed file can't wipe or break what you already have.
 export function pickTrackerData(raw) {
-  const obj = isLegacyData(raw) ? migrateLegacy(raw) : raw
+  const obj = raw
   const picked = {}
 
   const { trackers, entries } = obj ?? {}

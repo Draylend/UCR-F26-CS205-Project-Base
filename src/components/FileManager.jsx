@@ -265,8 +265,7 @@ function FileManager() {
             A goal&apos;s <code>variable</code> is <code>&lt;tracker id&gt;.&lt;field id&gt;</code> (or{' '}
             <code>&lt;tracker id&gt;.count</code> for entries per day), and <code>comparator</code> is
             &quot;atLeast&quot; or &quot;atMost&quot;. Trackers and entries are imported together: if either is malformed,
-            or an entry points at a missing tracker, both are skipped. Files saved in the older format (separate{' '}
-            <code>moodEntries</code>, <code>sleepEntries</code> and so on) are converted automatically.
+            or an entry points at a missing tracker, both are skipped.
           </p>
         </div>
       </div>
