@@ -47,6 +47,8 @@ export const hasChanges = (prev, next) => countChanges(diffData(prev, next)) > 0
 
 // Past this many saves at once (an import, a first upload) one bulk request is used instead of one per item
 export const BULK_THRESHOLD = 25
+// The most entries sent in one bulk request
+export const BULK_CHUNK = 400
 
 // Sends the difference to the server through `api`. Throws the first error (and stops), so the caller can retry later:
 // every step is safe to repeat.
@@ -57,7 +59,15 @@ export async function pushChanges(api, prev, next) {
   if (saves.length > BULK_THRESHOLD) {
     // Every tracker goes along, so entries for trackers that already exist still find their tracker in the payload
     const changed = (list) => [...diff.created[list], ...diff.updated[list]]
-    await api.importAll({ trackers: next.trackers, entries: changed('entries'), goals: changed('goals') })
+    const entries = changed('entries')
+    // Big imports go in slices so no single request runs into the server's or the browser's time limit
+    for (let start = 0; start === 0 || start < entries.length; start += BULK_CHUNK) {
+      await api.importAll({
+        trackers: next.trackers,
+        entries: entries.slice(start, start + BULK_CHUNK),
+        goals: start === 0 ? changed('goals') : [],
+      })
+    }
   } else {
     // trackers before the entries and goals that point at them
     for (const { list, item, isNew } of saves) await api.save(list, item, isNew)

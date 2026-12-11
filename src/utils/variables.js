@@ -3,7 +3,7 @@ import { formatClock, byCreatedAsc } from './helpers'
 import { formatFieldValue } from './trackers'
 
 export const SECTIONS = [
-  { id: 'trends', label: 'Trends', hint: 'Monthly, yearly and custom date ranges' },
+  { id: 'trends', label: 'Trends', hint: 'Daily, weekly, monthly, yearly and custom date ranges' },
   { id: 'goals', label: 'Goals & streaks', hint: 'Daily goals and logging streaks' },
   { id: 'heatmap', label: 'Heatmap', hint: 'Calendar grid for a labeled scale' },
   { id: 'correlation', label: 'Correlation', hint: 'Compare with any other tracker' },
