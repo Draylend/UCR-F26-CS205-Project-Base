@@ -3,9 +3,13 @@
 We send the user's own token, so Postgres row-level security decides what they can see and change. Even a bug in
 this server cannot show one person another person's data, and no secret key is needed here.
 """
+import logging
+
 import requests
 
 from .errors import ApiError
+
+logger = logging.getLogger('healthtrack')
 
 PAGE = 1000  # PostgREST returns at most 1000 rows per request by default
 TIMEOUT = 20
@@ -26,6 +30,7 @@ class Database:
         except requests.RequestException as error:
             raise ApiError(503, "The database could not be reached. Try again in a moment.") from error
         if response.status_code >= 400:
+            _log_failure(method, table, response)
             raise _translate(response)
         return response
 
@@ -59,6 +64,19 @@ class Database:
                 prefer="resolution=merge-duplicates,missing=default,return=minimal",
             )
         return len(rows)
+
+
+def _log_failure(method: str, table: str, response: requests.Response) -> None:
+    """The browser only gets a friendly message. The real reason goes to the server log (Vercel > Logs) so it can be fixed.
+    The `details` field is left out on purpose, because it can repeat the row's contents."""
+    try:
+        body = response.json()
+    except ValueError:
+        body = {}
+    logger.warning(
+        "Database refused %s %s: HTTP %s, code %s, message: %s, hint: %s",
+        method, table, response.status_code, body.get("code"), body.get("message"), body.get("hint"),
+    )
 
 
 def _translate(response: requests.Response) -> ApiError:
