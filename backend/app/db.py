@@ -57,12 +57,21 @@ class Database:
         return bool(rows)
 
     def upsert_many(self, table: str, rows: list[dict], chunk: int = 500) -> int:
-        """Inserts rows, or updates the ones whose id already exists. Safe to run twice."""
-        for start in range(0, len(rows), chunk):
-            self._call(
-                "POST", table, params={"on_conflict": "id"}, json=rows[start:start + chunk],
-                prefer="resolution=merge-duplicates,missing=default,return=minimal",
-            )
+        """Inserts rows, or updates the ones whose id already exists. Safe to run twice.
+
+        PostgREST refuses a batch whose rows have different keys (PGRST102, "All object keys must match"). Rows leave out
+        a key when it has no value, for example a tracker without a `starter`, so rows are sent in groups that share
+        the same keys.
+        """
+        groups: dict[tuple, list[dict]] = {}
+        for row in rows:
+            groups.setdefault(tuple(sorted(row)), []).append(row)
+        for group in groups.values():
+            for start in range(0, len(group), chunk):
+                self._call(
+                    "POST", table, params={"on_conflict": "id"}, json=group[start:start + chunk],
+                    prefer="resolution=merge-duplicates,missing=default,return=minimal",
+                )
         return len(rows)
 
 

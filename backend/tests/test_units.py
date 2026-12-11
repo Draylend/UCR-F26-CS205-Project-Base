@@ -230,6 +230,17 @@ def test_db_upsert_chunks_and_merges():
     assert s.calls[0][2]["params"] == {"on_conflict": "id"}
 
 
+def test_db_upsert_sends_rows_with_different_keys_separately():
+    # PostgREST answers 400 PGRST102 when one batch mixes rows with and without a key (e.g. a tracker with no starter)
+    d, s = db(Resp(201, []), Resp(201, []))
+    rows = [{"id": 1, "starter": "mood"}, {"id": 2}, {"id": 3, "starter": "sleep"}, {"id": 4}]
+    assert d.upsert_many("trackers", rows) == 4
+    sent = [call[2]["json"] for call in s.calls]
+    assert len(sent) == 2
+    assert all(len({tuple(sorted(row)) for row in batch}) == 1 for batch in sent)
+    assert sorted(row["id"] for batch in sent for row in batch) == [1, 2, 3, 4]
+
+
 @pytest.mark.parametrize("status,body,expect", [
     (401, {"message": "JWT expired"}, 401),
     (403, {"code": "42501"}, 403),
