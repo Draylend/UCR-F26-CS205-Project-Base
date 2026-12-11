@@ -1,11 +1,11 @@
 import { createContext, useContext, useState, useEffect, useRef, useMemo } from 'react'
-import { EMPTY_DATA, defaultData, loadStored, saveData, loadSnapshot, saveSnapshot, clearLocalCopy, pickTrackerData, mergeData, saveFileHandleInfo, getFileHandleInfo } from '../utils/storage'
+import { EMPTY_DATA, defaultData, loadStored, saveData, loadSnapshot, saveSnapshot, clearLocalCopy, pickTrackerData, mergeData, saveFileHandleInfo } from '../utils/storage'
 import { api } from '../lib/api'
 import { hasChanges, pushChanges } from '../utils/sync'
 import { createFile, openFile, writeFile, readFile } from '../utils/fileOperations'
 import { buildVariables, pruneGoals } from '../utils/variables'
 import { STARTERS, createStarter } from '../utils/starters'
-import { newId, createdMs } from '../utils/ids'
+import { newId } from '../utils/ids'
 import { convertFieldData } from '../utils/units'
 import { useAuth } from './AuthContext'
 
@@ -130,40 +130,8 @@ export function HealthDataProvider({ children, userId }) {
       setData(loaded)
       setIsLoaded(true)
 
-      // Try to set up file auto-save
-      const handleInfo = getFileHandleInfo()
-      if (handleInfo && 'showOpenFilePicker' in window) {
-        const handle = await openFile()
-        if (handle) {
-          fileHandleRef.current = handle
-          setFileHandle(handle)
-          
-          // Load data from file if it's newer
-          const file = await readFile(handle)
-          const fileData = pickTrackerData(file)
-          if (Object.keys(fileData).length > 0) {
-            const fileDate = file.lastSaved ? new Date(file.lastSaved) : null
-            const times = Object.values(loaded).flat().map(createdMs).filter(Boolean)
-            const storageDate = times.length > 0 ? new Date(Math.max(...times)) : null
-            
-            if (!storageDate || (fileDate && fileDate > storageDate)) {
-              setData(mergeData(loaded, fileData))
-            }
-          }
-        }
-      } else {
-        // Auto-setup file on first use
-        const handle = await createFile()
-        if (handle) {
-          fileHandleRef.current = handle
-          setFileHandle(handle)
-          saveFileHandleInfo(handle)
-          await writeFile(handle, {
-            ...loaded,
-            lastSaved: new Date().toISOString()
-          })
-        }
-      }
+      // The optional backup file is only set up when the person asks for it (Data Management), never automatically:
+      // the browser would open a file dialog on every login.
     }
     
     initialize()

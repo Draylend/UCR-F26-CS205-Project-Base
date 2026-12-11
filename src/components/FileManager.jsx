@@ -78,7 +78,7 @@ function FileManager() {
         <div>
           <h3 className="text-lg font-medium text-gray-700 mb-2">Auto-Save Status</h3>
           <p className="text-sm text-gray-600 mb-3">
-            Data is automatically saved to a file whenever you make changes.
+            Your data is already saved to your account. If you also want a backup copy on this computer, choose a file here and it will be updated whenever you make changes. This is optional, and the file stays connected only until you close or reload the page.
           </p>
           {fileHandle ? (
             <div className="mb-3 p-3 bg-green-50 border border-green-200 rounded-lg">
@@ -98,7 +98,7 @@ function FileManager() {
           ) : (
             <div className="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
               <p className="text-sm text-blue-700">
-                File will be set up automatically on first use. Your data is saved to browser storage.
+                No backup file chosen. Your data is saved to your account and to this browser.
               </p>
             </div>
           )}
